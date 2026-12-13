@@ -164,7 +164,7 @@ def _build_prompt(papers: Sequence[Dict[str, Any]], edition_date: dt.date) -> st
 
 
 def _call_gemini(prompt: str, api_key: str) -> Dict[str, Any]:
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     data = _http_post_json(
         url,
@@ -212,7 +212,7 @@ def generate_brief_json(
             environ.get("GROQ_API_KEY"),
             lambda p, k: _call_openai_compat(
                 "https://api.groq.com/openai/v1/chat/completions",
-                environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+                environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
                 k,
                 p,
             ),
