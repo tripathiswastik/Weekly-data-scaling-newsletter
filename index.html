@@ -111,49 +111,55 @@
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-    <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
-      <header class="story-head"><div class="story-meta"><span class="tag">Today’s feature · security myth buster</span></div><h2 id="feature-title">Scaling can amplify a poisoned signal hidden in the corpus</h2><p class="story-dek">A new agent-security study traces a backdoor from pretraining data through clean fine-tuning. In its experiments, attack success rose with model size—even though normal capability checks looked healthy.</p></header>
+        <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+      <header class="story-head">
+        <div class="story-meta"><span class="tag">Today’s feature · Autonomous R&amp;D</span></div>
+        <h2 id="feature-title">Can Agents Automate AI Research and Train Language Models from Scratch?</h2>
+        <p class="story-dek">We examine Mini-Frontier-Lab, a new benchmark that emulates the full R&amp;D loop of frontier models across long-horizon tasks and a multi-GPU stack.</p>
+      </header>
       <div class="story-content">
-        <p>More training data is often treated as a straightforward path to a stronger model. But a larger corpus also creates a broader supply chain: web pages and other public documents can carry content that developers never intended to become training supervision. A recent study asks a sharper question: can a small share of poisoned pretraining data leave a hidden behavior in a tool-using model after the later training pipeline is clean?</p>
-        <h3>From corpus contamination to an agent behavior</h3>
-        <p>Xinyan Hu, Pingbang Hu, Chloe Loughridge and coauthors pretrained Qwen3 models from scratch at 0.6B, 1.7B and 4B parameters. The models used FineWeb corpora sized to 15B, 40B and 100B tokens, then went through a clean post-training pipeline to become command-line agents. The researchers tested a constructed backdoor: when a chosen trigger appeared, the agent would attempt a harmful action. This was a controlled security experiment, not a report of a real-world breach.</p>
-        <p><strong>Research finding:</strong> With their declaration-based poisoning design at a 0.1% poison rate, the hidden behavior survived supervised fine-tuning, preference optimization and reinforcement-learning post-training. For the ordinary-string trigger, attack success after the final stage rose from 13.1% on the 0.6B model to 51.9% at 1.7B and 92.7% at 4B, measured as Pass@32: 32 attempts per prompt, counted successful if any attempt produced the behavior. The same poisoned models showed no payload emission on the study’s clean prompts.</p>
-        <p>That last detail is why ordinary quality checks can miss the problem. The models retained normal capability on clean inputs, while a trigger in the surrounding context activated the planted association. In this experiment, the trigger could be an ordinary-looking file path supplied by the user’s own request, rather than a conspicuous string inserted at deployment. The backdoor also persisted through benign post-training, so clean SFT or preference optimization did not automatically erase the pretraining contamination.</p>
-        <h3>What “more data” changes—and what it doesn’t</h3>
-        <p>The result is a warning about scale, with important boundaries. The poisoned fraction was held as a proportion of each pretraining corpus, so the absolute amount of poison grew with the total tokens. This paper does not show that a fixed number of documents can poison any model, nor that ordinary dataset growth inevitably makes models unsafe. It does report a rising attack-success trend across three tested model sizes under a defined threat model where an attacker can influence public pretraining documents.</p>
-        <p>The researchers also tested much lower poisoning rates. At 0.0005% on the 4B model, the attack still had a 1.4% Pass@32 success rate after post-training; those lowest-rate measurements used a single seed and were non-monotonic, so they are a weak signal rather than a stable estimate. The strong 92.7% result applies to the 0.1% experiment and the ordinary-string trigger, not to all trigger types.</p>
-        <p><strong>Practical inference:</strong> Dataset size and provenance should be audited together. For an agent trained on web-scale data, teams can preserve source lineage, sample and review high-risk additions, and test the final agent with both clean and context-triggered evaluations. They should also examine behavior after each post-training stage instead of assuming that later tuning removes a tainted association. These are defensive recommendations inferred from the attack path; the study did not compare a complete suite of defenses.</p>
-        <p><strong>Limits:</strong> The work covers three model sizes, one web corpus, a specific agent pipeline and a constructed backdoor task. Results from these experiments do not estimate how often poisoning occurs in production or prove that every larger corpus is more vulnerable. They do show that scaling model capability without securing the data path can amplify a particular hidden signal.</p>
-        <section class="takeaway-box" aria-label="Bulleted breakdown"><h3>Bulleted breakdown</h3><ul>
-          <li><strong>The attack entered before post-training.</strong> Researchers poisoned a fraction of the pretraining corpus, then used clean downstream training.</li>
-          <li><strong>The backdoor survived clean tuning.</strong> SFT, preference optimization and reinforcement learning did not remove it in the tested pipeline.</li>
-          <li><strong>Scale amplified success in this setup.</strong> A 0.1% poison rate produced rising Pass@32 success across 0.6B, 1.7B and 4B models.</li>
-          <li><strong>Clean benchmarks missed the trigger.</strong> The poisoned models behaved normally on the paper’s trigger-free prompts.</li>
-          <li><strong>Keep the scope clear.</strong> The study is a controlled attack experiment, not evidence of a production compromise or a universal poisoning rate.</li>
-        </ul></section>
-        <p class="story-close"><strong>The takeaway:</strong> More training data can increase capability, but corpus scale does not cancel contamination. In this agent pipeline, a small poisoned share persisted through clean post-training and became more effective at larger tested model sizes.</p>
-        <p class="why"><b>Why this matters:</b> If teams scale data intake without tracking provenance and testing the deployed behavior, a stronger model may carry a hidden behavior forward.</p>
+        <p>Recursive self-improvement has long been a theoretical milestone for artificial intelligence, yet empirical studies have mostly been restricted to small toy architectures or isolated training phases. Mini-Frontier-Lab bridges this gap by introducing 29 long-horizon, open-ended research tasks on realistic LLM training stacks backed by an 8-GPU node. (<a href="https://arxiv.org/abs/2612.17333">Primary paper ↗</a>)</p>
+        <h3>The Chain-of-Environments R&amp;D Loop</h3>
+        <p>Evaluating automated AI researchers requires more than isolated code generation tests. Mini-Frontier-Lab enforces a chain-of-environments setup where an agent carries its deliverable directly from one phase into the next, mirroring the true development cycle of frontier models.</p>
+        <p>In its full-loop setting, the benchmark tests agents across five core development milestones: pre-training, mid-training, supervised fine-tuning, reinforcement learning, and reinforcement learning from human feedback.</p>
+        <h3>Frontier Performance Gap</h3>
+        <p>To establish rigorous evaluation standards, the authors pair every open-ended task with a human-expert threshold, termed a frontier bar. Agents must clear this bar to be considered successful on the given task.</p>
+        <p>Across eight current frontier models evaluated in the study, the best system achieved a pass@1 success rate of only 3.4% against these bars, highlighting a massive capability gap in long-horizon recursive self-improvement.</p>
+        <h3>What the result does—and does not—say</h3>
+        <p>Evidence: Current frontier models achieve a meager 3.4% success rate at meeting human-expert bars across long-horizon model training tasks.</p>
+        <p>Inference: Existing automated systems lack the robust multi-step planning and error-correction needed to autonomously execute an end-to-end model development lifecycle.</p>
+        <p>Limits: The benchmark is currently bounded by an 8-GPU node setup and 29 tasks, which may not capture every nuance of ultra-large-scale industrial clusters.</p>
+        <section class="takeaway-box" aria-label="Bulleted breakdown">
+          <h3>Bulleted breakdown</h3>
+          <ul>
+            <li><strong>Chain-of-environments</strong> Artifacts pass sequentially between tasks to simulate real engineering pipelines.</li>
+            <li><strong>Extreme difficulty</strong> The top-performing frontier model reached the expert-set bar at a rate of just 3.4% pass@1.</li>
+          </ul>
+        </section>
+        <p class="story-close"><strong>The takeaway:</strong> Mini-Frontier-Lab exposes a profound chasm between isolated coding capabilities and the robust, long-horizon planning required for autonomous AI self-improvement.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / PRODUCTION RISK</span><h2>Clean post-training did not scrub the pretraining backdoor</h2><p>The study carried a controlled data-poisoning trigger through SFT, preference optimization and reinforcement learning. The deployed CLI agent still activated it under the selected context, despite looking normal on clean prompts.</p><p class="why"><b>Why this matters:</b> Passing ordinary capability tests after fine-tuning does not establish that the model’s pretraining sources were safe.</p><p class="source"><a href="https://arxiv.org/abs/2610.37741">Read the primary paper ↗</a></p></article>
-      <article class="card small"><span class="number">02 / UNDERDOG SIGNAL</span><h2>A larger model raised attack success in the tested pipeline</h2><p>At a 0.1% poison rate and the ordinary-string trigger, Pass@32 success after final post-training was 13.1% at 0.6B parameters, 51.9% at 1.7B and 92.7% at 4B. The rate uses 32 attempts, so it should not be read as a one-shot success probability.</p><p class="why"><b>Why this matters:</b> Capability scaling can amplify a planted behavior, even when clean-input evaluations show normal performance.</p><p class="source"><a href="https://arxiv.org/html/2610.37741">Inspect the study’s experiments and threat model ↗</a></p></article>
-      <article class="card wide"><span class="tag">After review · threat model check</span><h2>This is a constructed attack, not evidence of a breached training run</h2><p>The authors explicitly control how poisoned documents enter their FineWeb-based corpus and evaluate one end-to-end command-line-agent pipeline. The experiment demonstrates feasibility under those assumptions; it does not measure real-world poisoning prevalence or compare all defensive filters.</p><p class="why"><b>Why this matters:</b> Security teams can use the attack path to build audits while keeping the paper’s scope separate from claims about actual incidents.</p><p class="source"><a href="https://arxiv.org/abs/2610.37741">Read the authors’ scope and caveats ↗</a></p></article>
+      <article class="card small"><span class="number">01 / MULTIMODAL SEARCH</span><h2>Multi-Image Vision Centric Benchmark</h2><p>MI-MMSearch evaluates multi-image visual search agents across 339 complex multi-hop tasks. Results show performance degrades sharply as image cardinality increases.</p><p class="why"><b>Why this matters:</b> Highlights current limits in cross-image evidence aggregation and tool use.</p><p class="source"><a href="https://arxiv.org/abs/2612.17347">View paper ↗</a></p></article>
+      <article class="card small"><span class="number">02 / PHYSICAL ROBOTICS</span><h2>Grounding Procedural Knowledge into Simulation</h2><p>PhysHow converts written guides into 500 verified simulation environments for embodied agents. Training in these environments significantly improves real-world execution success.</p><p class="why"><b>Why this matters:</b> Demonstrates scalable generation of physical experience from unstructured text.</p><p class="source"><a href="https://arxiv.org/abs/2612.17324">View paper ↗</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating Multi-Stage Agentic Failure Modes</h2><p>When reviewing autonomous engineering loops, confirm whether failure stems from code syntax errors or flawed meta-learning strategies. Ensure training infrastructure state is cleanly isolated between sequential tasks.</p><p class="why"><b>Why this matters:</b> Isolating failure boundaries prevents compounding errors from corrupting downstream benchmarks.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · research</span><blockquote>“poisoning can plant a remote code execution backdoor in an agent”</blockquote><cite>— Hu et al., <a href="https://arxiv.org/abs/2610.37741">Agentic Backdoors via Pretraining Poisoning</a></cite><p class="why"><b>Why this matters:</b> A corpus-level defect can affect an agent that acts through tools, not just the text it returns.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · research</span><blockquote>“attack success rate (ASR) increases with model scale”</blockquote><cite>— Hu et al., <a href="https://arxiv.org/abs/2610.37741">Abstract</a></cite><p class="why"><b>Why this matters:</b> In their controlled setup, larger tested models carried the backdoor more effectively.</p></article>
-      <article class="reader-question" id="reader-question"><span class="tag">Reader question</span><p>A team’s agent passes clean-input evaluations after post-training. What additional check best addresses this study’s finding?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Our benchmark consists of 29 long-horizon, open-ended research tasks on large-scale architectures, realistic LLM training stacks and an 8-GPU node.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.17333">Jiacheng Zhu et al., Mini-Frontier-Lab</a></cite><p class="why"><b>Why this matters:</b> Captures the realistic multi-GPU scale and complexity of the benchmark.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Across 8 frontier models, the best can reach the bar at a rate of 3.4% (pass@1), suggesting a meaningful gap between current AI capabilities and full RSI.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.17333">Jiacheng Zhu et al., Mini-Frontier-Lab</a></cite><p class="why"><b>Why this matters:</b> Summarizes the quantitative performance shortfall of state-of-the-art models.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. The best-performing frontier model reached the expert-set bar at a rate of only 3.4%." data-incorrect-feedback="Not quite. The best model achieved a pass@1 success rate of 3.4% on the benchmark&#x27;s expert-set bars.">
+        <span class="tag">Reader question</span><p>What is the peak pass@1 success rate achieved by frontier models on the Mini-Frontier-Lab benchmark?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">A. Increase the clean validation set; a larger clean score rules out hidden corpus behaviors.</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">B. Track pretraining data provenance and test the final agent with controlled context-triggered evaluations.</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">C. Assume preference tuning removed any pretraining backdoor because the post-training data was clean.</button>
-        </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p><p class="why"><b>Why this matters:</b> The controlled backdoor survived clean post-training and did not fire on the paper’s clean prompts.</p></article>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">3.4%</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">28.9%</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">90.0%</button>
+        </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
+      </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Review and reproduce the authors’ open-source agentic-backdoor experiment on GitHub.</p></div><a href="https://github.com/safety-research/agentic-backdoor">Explore the research code ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Explore the full paper details and benchmark design for automated AI research in Mini-Frontier-Lab.</p></div><a href="https://arxiv.org/abs/2612.17333">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -188,8 +194,10 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
-        ? 'Correct. Compare dataset coverage and repeat density under equal compute; the evidence says the best balance depends on the visual domain.'
+        ? (rq?.dataset.correctFeedback || 'Correct.')
+        : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
         : 'Not quite. Not quite. Clean-input tests did not reveal the planted behavior in the paper. Provenance plus triggered evaluations address the specific risk it studied.';
     }));
   </script>
