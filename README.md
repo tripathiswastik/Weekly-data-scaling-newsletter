@@ -108,7 +108,19 @@ Then visit `http://localhost:8000` in your browser.
 
 ## 🔄 Publishing a New Daily Edition
 
-The scheduled newsletter run prepares a fresh edition each day at 11:00 AM Asia/Kolkata, updates `index.html`, and commits it to `main`. The `.github/workflows/pages.yml` workflow then deploys the update to GitHub Pages. If the scheduled run cannot update or deploy the page, it reports the failure for follow-up.
+The scheduled GitHub Actions workflow ([daily-newsletter.yml](.github/workflows/daily-newsletter.yml)) runs daily at `04:30 UTC` (`10:00 AM IST`, 1 hour ahead of the `11:00 AM IST` brief), fetches recent arXiv papers (`cs.LG`, `cs.CL`, `cs.AI`), generates a grounded edition via `Gemini -> Groq -> OpenRouter (:free)`, updates `index.html`, pushes to `main`, and chains [pages.yml](.github/workflows/pages.yml) to publish GitHub Pages.
+
+### Required GitHub Repository Secrets
+In **Settings -> Secrets and variables -> Actions**, add:
+- `GEMINI_API_KEY` (primary free tier via Google AI Studio)
+- `GROQ_API_KEY` (fast open-weight fallback)
+- `OPENROUTER_API_KEY` *(optional second fallback using `openrouter/free`)*
+
+### Local Dry-Run & Tests
+```bash
+python -m unittest discover -s tests -v
+python scripts/update_newsletter.py --dry-run
+```
 
 ---
 
