@@ -111,49 +111,55 @@
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                    <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Data selection theory</span></div>
-        <h2 id="feature-title">Batch Greedy Gets Curvature Boost, Beats Random Sampling</h2>
-        <p class="story-dek">A new curvature‑aware guarantee shows batch greedy labeling can consistently outpace random picks, narrowing the gap to optimal selection.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Compute Efficiency</span></div>
+        <h2 id="feature-title">Pruning Frozen Diffusion Models Unlocks Dynamic Compute Budgets</h2>
+        <p class="story-dek">BanDiT shows that a pretrained diffusion transformer can be made elastic, supporting any sparsity without weight updates, and recovers quality with a tiny adapter.</p>
       </header>
       <div class="story-content">
-        <p>Batch greedy is the workhorse of batch active learning and gradient‑matching data subsampling, yet its classic guarantee stalls at (1-1/e) even for modular objectives. By bringing curvature into the analysis, Neagu et al. prove a stronger bound that approaches the true submodularity‑supermodularity product as curvature shrinks, turning a long‑standing theoretical ceiling into a practical advantage. (<a href="https://arxiv.org/abs/2612.22912">Primary paper ↗</a>)</p>
+        <p>Diffusion Transformers deliver state‑of‑the‑art image generation but their inference cost scales linearly with model size and sampling steps. BanDiT introduces a budget‑adaptive pruning framework that keeps the original weights frozen, ranks components by their impact on the final sample, and enables on‑the‑fly sparsity adjustments. (<a href="https://arxiv.org/abs/2612.25139">Primary paper ↗</a>)</p>
+        <h3>Elastic Pruning without Retraining</h3>
+        <p>BanDiT ranks every component of a pretrained DiT by its effect on the endpoint of the sampling trajectory, then removes the lowest‑ranked units first. Because the weights remain frozen, the same parameter set serves every sparsity level.</p>
+        <p>On ImageNet‑256×256, a single DiT‑XL/2 with 40% of its compute removed attains near‑dense image quality, outperforming prior pruning methods that require separate weight corrections for each budget.</p>
+        <h3>Adapter Recovery for Quality</h3>
+        <p>To compensate for quality loss after pruning, BanDiT trains a lightweight adapter containing only 0.9% of the total parameters, conditioned on the current sparsity level.</p>
+        <p>The adapter restores performance across the full sparsity range, matching dense baselines while keeping the core model unchanged, and eliminates the need for expensive multi‑budget fine‑tuning.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: The curvature‑augmented guarantee is mathematically tight for the constructed worst‑case families and matches empirical gains on noisy active‑learning benchmarks.</p>
-        <p>Inference: Smaller curvature (i.e., less diminishing returns) directly translates into larger achievable fractions of the optimal information gain, suggesting that dataset design that reduces redundancy can amplify greedy performance.</p>
-        <p>Limits: The bound still hinges on estimating curvature and the submodularity/supermodularity ratios, which may be costly for very large pools, and it does not address non‑cardinality constraints or adaptive batch sizes.</p>
+        <p>Evidence: A frozen DiT‑XL/2 pruned to 60% compute retains image quality within 1% FID of the dense model after adapter training.</p>
+        <p>Inference: Elastic, weight‑free pruning can provide flexible compute allocation without sacrificing generation quality, suggesting a new paradigm for scaling diffusion inference.</p>
+        <p>Limits: Results are demonstrated only on ImageNet; robustness to different data domains, longer sampling schedules, or extreme sparsities remains untested.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Curvature improves guarantees</strong> Incorporating \\(\alpha\) lifts the worst‑case approximation from (1-1/e) toward the true submodular ratio.</li>
-            <li><strong>Practical gains on noisy data</strong> Empirical tests confirm the theory: batch greedy outperforms random sampling on 83 % of noisy active‑learning tasks.</li>
+            <li><strong>Zero‑weight retraining</strong> BanDiT achieves up to 40% compute reduction while keeping the original pretrained weights unchanged.</li>
+            <li><strong>Tiny adapter power</strong> A 0.9%‑parameter adapter restores near‑dense quality across all sparsity levels.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> Curvature‑aware analysis turns batch greedy from a heuristic into a provably near‑optimal selector, offering a concrete path to better data efficiency in large‑scale training pipelines.</p>
+        <p class="story-close"><strong>The takeaway:</strong> The work demonstrates that compute‑optimal allocation can be achieved post‑hoc, opening a path to flexible, low‑cost diffusion inference.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / ACTIVE LEARNING</span><h2>Noise‑Robust Batch Selection</h2><p>The paper shows that with label‑noise variance ≥ 0.3, curvature‑aware greedy consistently beats random baselines. This highlights a route to more reliable active learning in noisy annotation settings.</p><p class="why"><b>Why this matters:</b> Demonstrates theory’s relevance to real‑world noisy labeling.</p><p class="source"><a href="https://arxiv.org/abs/2612.22912">Read the paper</a></p></article>
-      <article class="card small"><span class="number">02 / GRADIENT MATCHING</span><h2>Better Gradient Approximation via Curvature</h2><p>By treating gradient matching as a monotone set function, the curvature‑based guarantee ensures that selected subsets better approximate the full‑dataset gradient. This bridges active learning and data‑subsampling under a unified framework.</p><p class="why"><b>Why this matters:</b> Connects two major data‑efficiency paradigms with a single guarantee.</p><p class="source"><a href="https://arxiv.org/abs/2612.22912">Explore the result</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Key Assumptions to Test</h2><p>Validate curvature estimates on your own data, and verify that the submodularity/supermodularity ratios are not overly pessimistic. These checks determine whether the theoretical bound will translate into practical gains.</p><p class="why"><b>Why this matters:</b> Ensures the guarantee is applicable before deploying greedy selection.</p></article>
+      <article class="card small"><span class="number">01 / PRUNING</span><h2>Frozen Weights, Flexible Budgets</h2><p>BanDiT proves that a single pretrained DiT can serve multiple sparsity levels without re‑training each one.</p><p class="why"><b>Why this matters:</b> Highlights the practical value of elastic pruning for production.</p><p class="source"><a href="https://arxiv.org/abs/2612.25139">Read BanDiT</a></p></article>
+      <article class="card small"><span class="number">02 / AUDIO</span><h2>Pitch Geometry Boosts Audio Models</h2><p>Pitch‑RoPE injects log‑frequency rotary embeddings, dramatically improving relative‑pitch reasoning in audio LLMs.</p><p class="why"><b>Why this matters:</b> Shows complementary advances in data‑aware architectural tweaks.</p><p class="source"><a href="https://github.com/Haochen-Luo/pitch-rope">Explore Pitch‑RoPE</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Robustness of Elastic Pruning</h2><p>Future work should test BanDiT across diverse datasets, longer sampling steps, and under distribution shift to confirm generality.</p><p class="why"><b>Why this matters:</b> Ensures the claimed compute‑quality trade‑off holds beyond ImageNet.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“We prove that batch greedy attains at least \(\frac{1}{\alpha}(1-e^{-\alpha\gamma\eta})\) of the optimum, approaching \(\gamma\eta\) as curvature tends to zero.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.22912">Neagu, Pemmaraju, Adhikari, Unified Weakly Modular Function Guarantees</a></cite><p class="why"><b>Why this matters:</b> Captures the core theoretical contribution in a single sentence.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Our combined guarantee proves batch greedy achieves greater information gain than a uniformly random set on 50 of 60 noisy instances.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.22912">Neagu, Pemmaraju, Adhikari, Unified Weakly Modular Function Guarantees</a></cite><p class="why"><b>Why this matters:</b> Shows concrete empirical impact of the new bound.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Incorporating \(\alpha\) yields a bound that approaches \(\gamma\eta\) as curvature vanishes." data-incorrect-feedback="Not quite. The curvature term refines the guarantee toward the submodularity‑supermodularity product, not just modular cases.">
-        <span class="tag">Reader question</span><p>What does the curvature \(\alpha\) term allow the batch‑greedy guarantee to achieve?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“BanDiT makes a pretrained DiT elastic while keeping its weights frozen.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.25139">Simoncini et al., BanDiT: Pruning Frozen Diffusion Transformers Once for Any Budget</a></cite><p class="why"><b>Why this matters:</b> Captures the core novelty of elastic pruning.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“A single frozen DiT‑XL/2 with 40% compute removed reaches near‑dense quality.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.25139">Simoncini et al., BanDiT: Pruning Frozen Diffusion Transformers Once for Any Budget</a></cite><p class="why"><b>Why this matters:</b> Illustrates the strong empirical result.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. BanDiT freezes the original weights and only ranks components." data-incorrect-feedback="Not quite. BanDiT’s key benefit is avoiding retraining.">
+        <span class="tag">Reader question</span><p>What is the main advantage of BanDiT’s pruning approach?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">A tighter bound only for modular functions</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">A guarantee that scales with the submodularity‑supermodularity product</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">An exact optimal solution for any set function</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It requires full retraining for each sparsity</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">It keeps pretrained weights frozen while allowing any sparsity</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It adds a large new network for each budget</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Dive into the full analysis and code (if released) to test curvature‑aware greedy selection on your own datasets.</p></div><a href="https://arxiv.org/abs/2612.22912">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Join the discussion on BanDiT’s elastic pruning and share ideas for broader evaluation.</p></div><a href="https://arxiv.org/abs/2612.25139">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -188,7 +194,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                        const rq = document.getElementById('reader-question');
+                              const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
