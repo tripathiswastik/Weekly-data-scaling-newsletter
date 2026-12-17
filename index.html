@@ -107,59 +107,59 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #45</strong> <time id="issue-date" datetime="2026-12-16">· Wed, Dec 16, 2026</time></span><span id="next-date">Next brief: Thu, December 17, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #46</strong> <time id="issue-date" datetime="2026-12-17">· Thu, Dec 17, 2026</time></span><span id="next-date">Next brief: Fri, December 18, 2026</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                    <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                        <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Compute Efficiency</span></div>
-        <h2 id="feature-title">Pruning Frozen Diffusion Models Unlocks Dynamic Compute Budgets</h2>
-        <p class="story-dek">BanDiT shows that a pretrained diffusion transformer can be made elastic, supporting any sparsity without weight updates, and recovers quality with a tiny adapter.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Data Efficiency</span></div>
+        <h2 id="feature-title">LLMs can power accurate medical corpus stats with few expert labels</h2>
+        <p class="story-dek">A new inference framework turns noisy LLM annotations into statistically valid estimates, achieving near‑nominal coverage with only ~100 manually labeled case reports.</p>
       </header>
       <div class="story-content">
-        <p>Diffusion Transformers deliver state‑of‑the‑art image generation but their inference cost scales linearly with model size and sampling steps. BanDiT introduces a budget‑adaptive pruning framework that keeps the original weights frozen, ranks components by their impact on the final sample, and enables on‑the‑fly sparsity adjustments. (<a href="https://arxiv.org/abs/2612.25139">Primary paper ↗</a>)</p>
-        <h3>Elastic Pruning without Retraining</h3>
-        <p>BanDiT ranks every component of a pretrained DiT by its effect on the endpoint of the sampling trajectory, then removes the lowest‑ranked units first. Because the weights remain frozen, the same parameter set serves every sparsity level.</p>
-        <p>On ImageNet‑256×256, a single DiT‑XL/2 with 40% of its compute removed attains near‑dense image quality, outperforming prior pruning methods that require separate weight corrections for each budget.</p>
-        <h3>Adapter Recovery for Quality</h3>
-        <p>To compensate for quality loss after pruning, BanDiT trains a lightweight adapter containing only 0.9% of the total parameters, conditioned on the current sparsity level.</p>
-        <p>The adapter restores performance across the full sparsity range, matching dense baselines while keeping the core model unchanged, and eliminates the need for expensive multi‑budget fine‑tuning.</p>
+        <p>Medical case reports are a treasure trove for rare‑disease research, but annotating them by hand is prohibitively expensive. The authors show that large language models, despite their systematic biases, can be leveraged as cheap pseudo‑labelers when combined with a small set of expert annotations through prediction‑powered inference (PPI). (<a href="https://arxiv.org/abs/2612.27149">Primary paper ↗</a>)</p>
+        <h3>The label bottleneck in medical case reports</h3>
+        <p>Researchers must sift through thousands of free‑text case reports to extract disease‑specific signals, yet each report requires expert time to label, making large‑scale studies infeasible.</p>
+        <p>LLMs can generate pseudo‑labels at scale, but their predictions are biased, leading to distorted corpus‑level statistics if used naively.</p>
+        <h3>Prediction‑powered inference corrects bias</h3>
+        <p>PPI treats the LLM output as a noisy label, fits a bias‑correction model on a tiny expert set (≈100 reports), and uses cross‑fitting to avoid leakage, producing a coverage‑valid estimator.</p>
+        <p>Empirically, the method attains 0.91–0.96 empirical coverage for nominal 95% intervals while narrowing confidence widths by 15–21% compared with expert‑only baselines.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: A frozen DiT‑XL/2 pruned to 60% compute retains image quality within 1% FID of the dense model after adapter training.</p>
-        <p>Inference: Elastic, weight‑free pruning can provide flexible compute allocation without sacrificing generation quality, suggesting a new paradigm for scaling diffusion inference.</p>
-        <p>Limits: Results are demonstrated only on ImageNet; robustness to different data domains, longer sampling schedules, or extreme sparsities remains untested.</p>
+        <p>Evidence: The calibrated estimator consistently yields intervals whose empirical coverage matches the nominal level across two biomedical benchmarks.</p>
+        <p>Inference: With modest expert effort, LLM‑augmented pipelines can deliver reliable population‑level statistics, reducing annotation cost dramatically.</p>
+        <p>Limits: Guarantees depend on the representativeness of the expert sample and proper cross‑fitting; performance may degrade if these assumptions are violated.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Zero‑weight retraining</strong> BanDiT achieves up to 40% compute reduction while keeping the original pretrained weights unchanged.</li>
-            <li><strong>Tiny adapter power</strong> A 0.9%‑parameter adapter restores near‑dense quality across all sparsity levels.</li>
+            <li><strong>Label efficiency</strong> Only ~100 expert annotations are needed to obtain statistically valid estimates.</li>
+            <li><strong>Bias correction matters</strong> Naïve pseudo‑label counting fails to provide any coverage, highlighting the necessity of PPI.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> The work demonstrates that compute‑optimal allocation can be achieved post‑hoc, opening a path to flexible, low‑cost diffusion inference.</p>
+        <p class="story-close"><strong>The takeaway:</strong> By marrying cheap LLM annotations with a principled correction step, the paper charts a path toward scalable, trustworthy medical data mining.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / PRUNING</span><h2>Frozen Weights, Flexible Budgets</h2><p>BanDiT proves that a single pretrained DiT can serve multiple sparsity levels without re‑training each one.</p><p class="why"><b>Why this matters:</b> Highlights the practical value of elastic pruning for production.</p><p class="source"><a href="https://arxiv.org/abs/2612.25139">Read BanDiT</a></p></article>
-      <article class="card small"><span class="number">02 / AUDIO</span><h2>Pitch Geometry Boosts Audio Models</h2><p>Pitch‑RoPE injects log‑frequency rotary embeddings, dramatically improving relative‑pitch reasoning in audio LLMs.</p><p class="why"><b>Why this matters:</b> Shows complementary advances in data‑aware architectural tweaks.</p><p class="source"><a href="https://github.com/Haochen-Luo/pitch-rope">Explore Pitch‑RoPE</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Robustness of Elastic Pruning</h2><p>Future work should test BanDiT across diverse datasets, longer sampling steps, and under distribution shift to confirm generality.</p><p class="why"><b>Why this matters:</b> Ensures the claimed compute‑quality trade‑off holds beyond ImageNet.</p></article>
+      <article class="card small"><span class="number">01 / Data Quality</span><h2>Coverage‑Valid inference with 100 expert labels</h2><p>The method achieves near‑nominal 95% confidence interval coverage while using only ~100 manually labeled reports, dramatically cutting annotation costs.</p><p class="why"><b>Why this matters:</b> Shows practical label efficiency for rare‑disease research.</p><p class="source"><a href="https://arxiv.org/abs/2612.27149">Read the paper</a></p></article>
+      <article class="card small"><span class="number">02 / LLM Bias</span><h2>Bias‑aware pseudo‑labeling</h2><p>Treating LLM outputs as noisy labels and correcting them via PPI yields statistically valid estimates, unlike naïve counting that fails coverage.</p><p class="why"><b>Why this matters:</b> Highlights importance of bias correction.</p><p class="source"><a href="https://arxiv.org/abs/2612.27149">Explore the method</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Key assumptions and reproducibility</h2><p>The coverage guarantee relies on a representativeness assumption for expert sampling and proper cross‑fitting; future work should test robustness to violations.</p><p class="why"><b>Why this matters:</b> Guides readers on critical validation steps.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“BanDiT makes a pretrained DiT elastic while keeping its weights frozen.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.25139">Simoncini et al., BanDiT: Pruning Frozen Diffusion Transformers Once for Any Budget</a></cite><p class="why"><b>Why this matters:</b> Captures the core novelty of elastic pruning.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“A single frozen DiT‑XL/2 with 40% compute removed reaches near‑dense quality.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.25139">Simoncini et al., BanDiT: Pruning Frozen Diffusion Transformers Once for Any Budget</a></cite><p class="why"><b>Why this matters:</b> Illustrates the strong empirical result.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. BanDiT freezes the original weights and only ranks components." data-incorrect-feedback="Not quite. BanDiT’s key benefit is avoiding retraining.">
-        <span class="tag">Reader question</span><p>What is the main advantage of BanDiT’s pruning approach?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Our estimator delivers 95% confidence intervals with 0.91–0.96 empirical coverage using only ~100 expert annotations.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.27149">Wang et al., Prediction-Powered Corpus Mining</a></cite><p class="why"><b>Why this matters:</b> Summarizes the main quantitative claim.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Naïve pseudo‑label counting yields zero coverage under systematic bias.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.27149">Wang et al., Prediction-Powered Corpus Mining</a></cite><p class="why"><b>Why this matters:</b> Contrasts with baseline to illustrate bias problem.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. PPI is designed to debias LLM pseudo‑labels and produce coverage‑valid interval estimates." data-incorrect-feedback="Not quite. The method focuses on bias correction, not on improving generation or training a new model.">
+        <span class="tag">Reader question</span><p>What is the primary purpose of prediction‑powered inference in the paper?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It requires full retraining for each sparsity</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">It keeps pretrained weights frozen while allowing any sparsity</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It adds a large new network for each budget</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">To improve LLM generation quality</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">To correct bias in pseudo‑labels and obtain valid confidence intervals</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">To train a new language model</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Join the discussion on BanDiT’s elastic pruning and share ideas for broader evaluation.</p></div><a href="https://arxiv.org/abs/2612.25139">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Dive into the full methodology and explore any released code by reading the paper.</p></div><a href="https://arxiv.org/abs/2612.27149">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -194,7 +194,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                              const rq = document.getElementById('reader-question');
+                                    const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
