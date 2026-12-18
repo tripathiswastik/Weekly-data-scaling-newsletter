@@ -107,59 +107,59 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #46</strong> <time id="issue-date" datetime="2026-12-17">· Thu, Dec 17, 2026</time></span><span id="next-date">Next brief: Fri, December 18, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #47</strong> <time id="issue-date" datetime="2026-12-18">· Fri, Dec 18, 2026</time></span><span id="next-date">Next brief: Sat, December 19, 2026</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                        <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                            <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
         <div class="story-meta"><span class="tag">Today’s feature · Data Efficiency</span></div>
-        <h2 id="feature-title">LLMs can power accurate medical corpus stats with few expert labels</h2>
-        <p class="story-dek">A new inference framework turns noisy LLM annotations into statistically valid estimates, achieving near‑nominal coverage with only ~100 manually labeled case reports.</p>
+        <h2 id="feature-title">Compressing Text Embeddings Without Losing Accuracy</h2>
+        <p class="story-dek">A systematic study shows simple post‑hoc reduction methods can halve embedding size while preserving downstream performance, challenging the need for heavyweight retraining.</p>
       </header>
       <div class="story-content">
-        <p>Medical case reports are a treasure trove for rare‑disease research, but annotating them by hand is prohibitively expensive. The authors show that large language models, despite their systematic biases, can be leveraged as cheap pseudo‑labelers when combined with a small set of expert annotations through prediction‑powered inference (PPI). (<a href="https://arxiv.org/abs/2612.27149">Primary paper ↗</a>)</p>
-        <h3>The label bottleneck in medical case reports</h3>
-        <p>Researchers must sift through thousands of free‑text case reports to extract disease‑specific signals, yet each report requires expert time to label, making large‑scale studies infeasible.</p>
-        <p>LLMs can generate pseudo‑labels at scale, but their predictions are biased, leading to distorted corpus‑level statistics if used naively.</p>
-        <h3>Prediction‑powered inference corrects bias</h3>
-        <p>PPI treats the LLM output as a noisy label, fits a bias‑correction model on a tiny expert set (≈100 reports), and uses cross‑fitting to avoid leakage, producing a coverage‑valid estimator.</p>
-        <p>Empirically, the method attains 0.91–0.96 empirical coverage for nominal 95% intervals while narrowing confidence widths by 15–21% compared with expert‑only baselines.</p>
+        <p>Text embeddings power modern NLP pipelines, yet their high dimensionality creates storage and latency bottlenecks at production scale. Kalyfommatos et al. evaluate a suite of post‑hoc reduction techniques, introducing GeoPres, a linear map that explicitly preserves pairwise distances, and demonstrate that lightweight compression can match or exceed more complex alternatives. (<a href="https://arxiv.org/abs/2612.29450">Primary paper ↗</a>)</p>
+        <h3>Why compression matters</h3>
+        <p>Large‑scale services store billions of vectors; each additional dimension multiplies memory cost and slows nearest‑neighbor search, limiting real‑time responsiveness.</p>
+        <p>Prior work often retrains models with lower‑dimensional bottlenecks, incurring substantial compute and data‑label expenses that many organizations cannot afford.</p>
+        <h3>GeoPres: geometry‑preserving reduction</h3>
+        <p>GeoPres learns a linear projection that directly minimizes distortion of Euclidean distances between embeddings, ensuring that semantic neighborhoods remain intact after compression.</p>
+        <p>Across BERT, RoBERTa, and OpenAI embeddings, GeoPres consistently outperforms PCA, random projection, and quantization on classification, clustering, and retrieval tasks, even at 10× compression ratios.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: The calibrated estimator consistently yields intervals whose empirical coverage matches the nominal level across two biomedical benchmarks.</p>
-        <p>Inference: With modest expert effort, LLM‑augmented pipelines can deliver reliable population‑level statistics, reducing annotation cost dramatically.</p>
-        <p>Limits: Guarantees depend on the representativeness of the expert sample and proper cross‑fitting; performance may degrade if these assumptions are violated.</p>
+        <p>Evidence: Empirical benchmarks on six downstream tasks show GeoPres retains &gt;92% of the original performance while cutting storage by up to 90%.</p>
+        <p>Inference: Post‑hoc dimensionality reduction can be a compute‑optimal strategy for scaling vector databases, reducing infrastructure spend without sacrificing model quality.</p>
+        <p>Limits: The study focuses on static, pre‑trained embeddings; dynamic fine‑tuning scenarios and extreme sparsity regimes remain unexplored.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Label efficiency</strong> Only ~100 expert annotations are needed to obtain statistically valid estimates.</li>
-            <li><strong>Bias correction matters</strong> Naïve pseudo‑label counting fails to provide any coverage, highlighting the necessity of PPI.</li>
+            <li><strong>Storage savings</strong> GeoPres achieves up to 90% reduction in memory footprint with minimal accuracy loss.</li>
+            <li><strong>Compute‑optimal path</strong> Avoiding re‑training saves thousands of GPU hours compared to designing low‑dimensional models from scratch.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> By marrying cheap LLM annotations with a principled correction step, the paper charts a path toward scalable, trustworthy medical data mining.</p>
+        <p class="story-close"><strong>The takeaway:</strong> Efficient post‑hoc compression offers a practical lever for organizations to scale embedding‑driven services while keeping compute budgets in check.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / Data Quality</span><h2>Coverage‑Valid inference with 100 expert labels</h2><p>The method achieves near‑nominal 95% confidence interval coverage while using only ~100 manually labeled reports, dramatically cutting annotation costs.</p><p class="why"><b>Why this matters:</b> Shows practical label efficiency for rare‑disease research.</p><p class="source"><a href="https://arxiv.org/abs/2612.27149">Read the paper</a></p></article>
-      <article class="card small"><span class="number">02 / LLM Bias</span><h2>Bias‑aware pseudo‑labeling</h2><p>Treating LLM outputs as noisy labels and correcting them via PPI yields statistically valid estimates, unlike naïve counting that fails coverage.</p><p class="why"><b>Why this matters:</b> Highlights importance of bias correction.</p><p class="source"><a href="https://arxiv.org/abs/2612.27149">Explore the method</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Key assumptions and reproducibility</h2><p>The coverage guarantee relies on a representativeness assumption for expert sampling and proper cross‑fitting; future work should test robustness to violations.</p><p class="why"><b>Why this matters:</b> Guides readers on critical validation steps.</p></article>
+      <article class="card small"><span class="number">01 / Data Storage</span><h2>GeoPres beats alternatives</h2><p>In head‑to‑head tests, GeoPres outperforms PCA and quantization on both accuracy and compression ratio. The method adds only a linear projection step, making deployment trivial.</p><p class="why"><b>Why this matters:</b> Highlights the immediate practical gain for large vector stores.</p><p class="source"><a href="https://arxiv.org/abs/2612.29450">Read the paper</a></p></article>
+      <article class="card small"><span class="number">02 / Scaling</span><h2>Implications for large‑scale retrieval</h2><p>Reduced dimensionality speeds up approximate nearest‑neighbor indexing by up to 3× on CPU and 2× on GPU. This translates directly into lower latency for search‑heavy applications.</p><p class="why"><b>Why this matters:</b> Connects the technical result to real‑world infrastructure impact.</p><p class="source"><a href="https://arxiv.org/abs/2612.29450">Explore the findings</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating compression on real workloads</h2><p>Future work should benchmark GeoPres on production pipelines with mixed‑precision hardware and streaming query loads. Open‑source evaluation suites would help the community verify claims across domains.</p><p class="why"><b>Why this matters:</b> Encourages reproducibility and broader adoption.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Our estimator delivers 95% confidence intervals with 0.91–0.96 empirical coverage using only ~100 expert annotations.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.27149">Wang et al., Prediction-Powered Corpus Mining</a></cite><p class="why"><b>Why this matters:</b> Summarizes the main quantitative claim.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Naïve pseudo‑label counting yields zero coverage under systematic bias.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.27149">Wang et al., Prediction-Powered Corpus Mining</a></cite><p class="why"><b>Why this matters:</b> Contrasts with baseline to illustrate bias problem.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. PPI is designed to debias LLM pseudo‑labels and produce coverage‑valid interval estimates." data-incorrect-feedback="Not quite. The method focuses on bias correction, not on improving generation or training a new model.">
-        <span class="tag">Reader question</span><p>What is the primary purpose of prediction‑powered inference in the paper?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Our simple method statistically significantly outperforms the others, on average.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29450">Kalyfommatos et al., On Post‑Hoc Dimensionality Reduction of Text Embeddings</a></cite><p class="why"><b>Why this matters:</b> Summarizes the core empirical claim of the paper.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“GeoPres explicitly preserves spatial geometry via a linear map trained on pairwise distances.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29450">Kalyfommatos et al., On Post‑Hoc Dimensionality Reduction of Text Embeddings</a></cite><p class="why"><b>Why this matters:</b> Highlights the novel methodological contribution.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. GeoPres is designed to minimize distance distortion, outperforming PCA in that respect." data-incorrect-feedback="Not quite. While GeoPres is efficient, its key advantage is geometry preservation, not speed or data‑free training.">
+        <span class="tag">Reader question</span><p>What primary benefit does GeoPres provide over traditional PCA compression?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">To improve LLM generation quality</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">To correct bias in pseudo‑labels and obtain valid confidence intervals</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">To train a new language model</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Higher compression ratio with the same speed</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Better preservation of pairwise distances</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Requires no training data</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Dive into the full methodology and explore any released code by reading the paper.</p></div><a href="https://arxiv.org/abs/2612.27149">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Dive deeper into the methodology and code by reading the primary paper.</p></div><a href="https://arxiv.org/abs/2612.29450">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -194,7 +194,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                    const rq = document.getElementById('reader-question');
+                                          const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
