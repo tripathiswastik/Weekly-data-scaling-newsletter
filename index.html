@@ -107,59 +107,59 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #47</strong> <time id="issue-date" datetime="2026-12-18">· Fri, Dec 18, 2026</time></span><span id="next-date">Next brief: Sat, December 19, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #48</strong> <time id="issue-date" datetime="2026-12-19">· Sat, Dec 19, 2026</time></span><span id="next-date">Next brief: Sun, December 20, 2026</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                            <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Data Efficiency</span></div>
-        <h2 id="feature-title">Compressing Text Embeddings Without Losing Accuracy</h2>
-        <p class="story-dek">A systematic study shows simple post‑hoc reduction methods can halve embedding size while preserving downstream performance, challenging the need for heavyweight retraining.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Data Quality</span></div>
+        <h2 id="feature-title">Observability Scores Boost Robot Imitation Learning by 20%</h2>
+        <p class="story-dek">A new information‑theoretic metric, FOCUS, quantifies how much of the action‑relevant signal is present in robot demonstration observations. Filtering low‑observability demos raises policy success by over 20 percentage points while discarding 40 % of the data.</p>
       </header>
       <div class="story-content">
-        <p>Text embeddings power modern NLP pipelines, yet their high dimensionality creates storage and latency bottlenecks at production scale. Kalyfommatos et al. evaluate a suite of post‑hoc reduction techniques, introducing GeoPres, a linear map that explicitly preserves pairwise distances, and demonstrate that lightweight compression can match or exceed more complex alternatives. (<a href="https://arxiv.org/abs/2612.29450">Primary paper ↗</a>)</p>
-        <h3>Why compression matters</h3>
-        <p>Large‑scale services store billions of vectors; each additional dimension multiplies memory cost and slows nearest‑neighbor search, limiting real‑time responsiveness.</p>
-        <p>Prior work often retrains models with lower‑dimensional bottlenecks, incurring substantial compute and data‑label expenses that many organizations cannot afford.</p>
-        <h3>GeoPres: geometry‑preserving reduction</h3>
-        <p>GeoPres learns a linear projection that directly minimizes distortion of Euclidean distances between embeddings, ensuring that semantic neighborhoods remain intact after compression.</p>
-        <p>Across BERT, RoBERTa, and OpenAI embeddings, GeoPres consistently outperforms PCA, random projection, and quantization on classification, clustering, and retrieval tasks, even at 10× compression ratios.</p>
+        <p>Imitation‑learning systems often assume that every recorded demonstration is equally useful, but in practice many trajectories omit visual cues needed to infer the correct action. Gao et al. introduce FOCUS, a conditional‑mutual‑information based score that measures the extra information an auxiliary view provides about the demonstrator’s action, given the robot’s own observation stream. (<a href="https://arxiv.org/abs/2612.29411">Primary paper ↗</a>)</p>
+        <h3>Estimating Observability</h3>
+        <p>Observability is defined as the mutual information I(A;O_aux | O_policy), where A is the action, O_aux an auxiliary sensor (e.g., a third‑person camera), and O_policy the robot’s onboard view. A high score means the auxiliary view contains action‑relevant clues not already visible to the policy.</p>
+        <p>The authors compute this score with a learned density estimator on a held‑out validation set, making it cheap enough to apply to millions of frames and to rank entire demonstrations without human labels.</p>
+        <h3>From Scores to Better Policies</h3>
+        <p>Demonstrations are sorted by their FOCUS scores and the bottom 40 % are discarded. Policies trained on the remaining 60 % achieve an average 20.5‑point lift in closed‑loop success across six manipulation tasks, outpacing baselines trained on the full dataset.</p>
+        <p>Because the filtered set is smaller, training time and storage costs drop proportionally, illustrating that higher‑quality data can replace sheer quantity.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: Empirical benchmarks on six downstream tasks show GeoPres retains &gt;92% of the original performance while cutting storage by up to 90%.</p>
-        <p>Inference: Post‑hoc dimensionality reduction can be a compute‑optimal strategy for scaling vector databases, reducing infrastructure spend without sacrificing model quality.</p>
-        <p>Limits: The study focuses on static, pre‑trained embeddings; dynamic fine‑tuning scenarios and extreme sparsity regimes remain unexplored.</p>
+        <p>Evidence: Conditional‑mutual‑information scores reliably correlate with human judgments of observability and lead to consistent performance gains across simulated and real‑robot tasks.</p>
+        <p>Inference: Improving data quality by pruning low‑observability demos can be more effective than simply collecting more demonstrations, echoing scaling‑law insights that quality can dominate quantity.</p>
+        <p>Limits: The method requires an auxiliary observation channel and a separate density model; tasks lacking such side‑information may not benefit, and the score’s reliability on out‑of‑distribution environments remains untested.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Storage savings</strong> GeoPres achieves up to 90% reduction in memory footprint with minimal accuracy loss.</li>
-            <li><strong>Compute‑optimal path</strong> Avoiding re‑training saves thousands of GPU hours compared to designing low‑dimensional models from scratch.</li>
+            <li><strong>Quality over Quantity</strong> Discarding 40 % of demonstrations improves success, showing that better‑curated data beats larger, noisy datasets.</li>
+            <li><strong>Information‑theoretic curation</strong> FOCUS provides a principled, label‑free metric to evaluate and filter robot data before training.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> Efficient post‑hoc compression offers a practical lever for organizations to scale embedding‑driven services while keeping compute budgets in check.</p>
+        <p class="story-close"><strong>The takeaway:</strong> Observability‑aware curation offers a concrete path to more data‑efficient robot learning, aligning with broader trends that smarter data beats more data.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / Data Storage</span><h2>GeoPres beats alternatives</h2><p>In head‑to‑head tests, GeoPres outperforms PCA and quantization on both accuracy and compression ratio. The method adds only a linear projection step, making deployment trivial.</p><p class="why"><b>Why this matters:</b> Highlights the immediate practical gain for large vector stores.</p><p class="source"><a href="https://arxiv.org/abs/2612.29450">Read the paper</a></p></article>
-      <article class="card small"><span class="number">02 / Scaling</span><h2>Implications for large‑scale retrieval</h2><p>Reduced dimensionality speeds up approximate nearest‑neighbor indexing by up to 3× on CPU and 2× on GPU. This translates directly into lower latency for search‑heavy applications.</p><p class="why"><b>Why this matters:</b> Connects the technical result to real‑world infrastructure impact.</p><p class="source"><a href="https://arxiv.org/abs/2612.29450">Explore the findings</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating compression on real workloads</h2><p>Future work should benchmark GeoPres on production pipelines with mixed‑precision hardware and streaming query loads. Open‑source evaluation suites would help the community verify claims across domains.</p><p class="why"><b>Why this matters:</b> Encourages reproducibility and broader adoption.</p></article>
+      <article class="card small"><span class="number">01 / Compute Efficiency</span><h2>Self‑Sparsifying JEPA cuts storage 12× while gaining accuracy</h2><p>S²‑JEPA adaptively enforces sparsity during training, reaching ~96 % sparsity and still beating dense baselines on CIFAR‑100 and ImageNet‑100. The resulting codes enable 11× faster exact CPU search and a 10× smaller index.</p><p class="why"><b>Why this matters:</b> Shows how aggressive sparsity can improve both compute and storage efficiency.</p><p class="source"><a href="https://arxiv.org/abs/2612.29447">Read the paper ↗</a></p></article>
+      <article class="card small"><span class="number">02 / Embedding Compression</span><h2>GeoPres preserves geometry in compressed text embeddings</h2><p>GeoPres learns a linear map that explicitly keeps pairwise distances, outperforming other post‑hoc reduction methods on clustering and retrieval tasks. It enables up to 90 % compression with minimal downstream loss.</p><p class="why"><b>Why this matters:</b> Provides a concrete example of data‑efficient representation, relevant to scaling‑law trade‑offs.</p><p class="source"><a href="https://arxiv.org/abs/2612.29450">Read the paper ↗</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating observability metrics across domains</h2><p>Future work should test FOCUS on tasks without auxiliary cameras, and compare it against alternative signal‑to‑noise measures. Cross‑robot benchmarks would reveal how well the score generalizes beyond the six tasks reported.</p><p class="why"><b>Why this matters:</b> Ensures the community can trust and extend the observability framework.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Our simple method statistically significantly outperforms the others, on average.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29450">Kalyfommatos et al., On Post‑Hoc Dimensionality Reduction of Text Embeddings</a></cite><p class="why"><b>Why this matters:</b> Summarizes the core empirical claim of the paper.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“GeoPres explicitly preserves spatial geometry via a linear map trained on pairwise distances.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29450">Kalyfommatos et al., On Post‑Hoc Dimensionality Reduction of Text Embeddings</a></cite><p class="why"><b>Why this matters:</b> Highlights the novel methodological contribution.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. GeoPres is designed to minimize distance distortion, outperforming PCA in that respect." data-incorrect-feedback="Not quite. While GeoPres is efficient, its key advantage is geometry preservation, not speed or data‑free training.">
-        <span class="tag">Reader question</span><p>What primary benefit does GeoPres provide over traditional PCA compression?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“FOCUS improves closed‑loop policy success by an average of 20.5 percentage points while using only 60 % of the demonstrations.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29411">Gao et al., What Your Policy Cannot See</a></cite><p class="why"><b>Why this matters:</b> Summarizes the core empirical benefit of the proposed metric.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Conditional mutual information between an auxiliary observation and actions, given policy observations, quantifies observability.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29411">Gao et al., What Your Policy Cannot See</a></cite><p class="why"><b>Why this matters:</b> Highlights the novel theoretical formulation introduced by the authors.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. FOCUS is defined as I(A;O_aux | O_policy)." data-incorrect-feedback="Not quite. It’s a conditional mutual information, not plain mutual information or entropy.">
+        <span class="tag">Reader question</span><p>What does the FOCUS metric measure?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Higher compression ratio with the same speed</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Better preservation of pairwise distances</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Requires no training data</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">The mutual information between actions and policy observations</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">The conditional mutual information between an auxiliary observation and actions given policy observations</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">The entropy of the robot’s policy network</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Dive deeper into the methodology and code by reading the primary paper.</p></div><a href="https://arxiv.org/abs/2612.29450">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Dive deeper into the FOCUS framework and its code (if released) by checking the primary paper.</p></div><a href="https://arxiv.org/abs/2612.29411">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -194,7 +194,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                          const rq = document.getElementById('reader-question');
+                                                const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
