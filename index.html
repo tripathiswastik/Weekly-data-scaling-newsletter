@@ -107,59 +107,60 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #48</strong> <time id="issue-date" datetime="2026-12-19">· Sat, Dec 19, 2026</time></span><span id="next-date">Next brief: Sun, December 20, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #49</strong> <time id="issue-date" datetime="2026-12-20">· Sun, Dec 20, 2026</time></span><span id="next-date">Next brief: Mon, December 21, 2026</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                                <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                    <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Data Quality</span></div>
-        <h2 id="feature-title">Observability Scores Boost Robot Imitation Learning by 20%</h2>
-        <p class="story-dek">A new information‑theoretic metric, FOCUS, quantifies how much of the action‑relevant signal is present in robot demonstration observations. Filtering low‑observability demos raises policy success by over 20 percentage points while discarding 40 % of the data.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Interpretability &amp; Data</span></div>
+        <h2 id="feature-title">Executable Annotations Replace LLM Descriptions for Sparse Autoencoder Features</h2>
+        <p class="story-dek">By formulating feature annotation as learning a Boolean function over tokens, researchers bypass costly LLM pipelines to evaluate sparse features accurately at natural prevalence.</p>
       </header>
       <div class="story-content">
-        <p>Imitation‑learning systems often assume that every recorded demonstration is equally useful, but in practice many trajectories omit visual cues needed to infer the correct action. Gao et al. introduce FOCUS, a conditional‑mutual‑information based score that measures the extra information an auxiliary view provides about the demonstrator’s action, given the robot’s own observation stream. (<a href="https://arxiv.org/abs/2612.29411">Primary paper ↗</a>)</p>
-        <h3>Estimating Observability</h3>
-        <p>Observability is defined as the mutual information I(A;O_aux | O_policy), where A is the action, O_aux an auxiliary sensor (e.g., a third‑person camera), and O_policy the robot’s onboard view. A high score means the auxiliary view contains action‑relevant clues not already visible to the policy.</p>
-        <p>The authors compute this score with a learned density estimator on a held‑out validation set, making it cheap enough to apply to millions of frames and to rank entire demonstrations without human labels.</p>
-        <h3>From Scores to Better Policies</h3>
-        <p>Demonstrations are sorted by their FOCUS scores and the bottom 40 % are discarded. Policies trained on the remaining 60 % achieve an average 20.5‑point lift in closed‑loop success across six manipulation tasks, outpacing baselines trained on the full dataset.</p>
-        <p>Because the filtered set is smaller, training time and storage costs drop proportionally, illustrating that higher‑quality data can replace sheer quantity.</p>
+        <p>Sparse autoencoder (SAE) features are widely used to interpret internal model mechanisms, but their evaluation has long relied on balanced-accuracy tests using LLM descriptions. When rescored at natural token prevalence, these descriptions frequently collapse, revealing concepts that are vastly more prevalent than the underlying features. A new study demonstrates that feature annotation is mathematically equivalent to learning a Boolean function over token encodings and their contexts, entirely eliminating the need for LLMs in the interpretation loop. (<a href="https://arxiv.org/abs/2612.29416">Primary paper ↗</a>)</p>
+        <h3>The Natural Prevalence Collapse</h3>
+        <p>Standard evaluations of SAE features typically test descriptions against balanced datasets, masking the severe distribution shift encountered in real text where features fire at ultra-low frequencies (around 10^-4 prevalence). When tested at this natural scale, typical LLM-generated descriptions degrade sharply in F1 score.</p>
+        <p>This discrepancy means that current interpretability benchmarks often validate concepts that bear little resemblance to how features actually behave in production. Addressing this requires direct, per-token detector evaluations rather than generalized natural language summaries.</p>
+        <h3>Monotone Linear Threshold Functions at Scale</h3>
+        <p>To solve this, the author frames annotation as learning a monotone linear threshold function (LTF) over (offset, token) literals. Applied across three GemmaScope dictionaries, the resulting executable annotations outscore LLM descriptions on standard benchmarks while scoring up to 24x higher at natural prevalence.</p>
+        <p>Beyond classification metrics, these LTF weights expose underlying structural phenomena like multilingual concepts, boilerplate formatting templates, and superposition directly. The approach generalizes seamlessly, successfully recovering structural motifs in protein language models without modification.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: Conditional‑mutual‑information scores reliably correlate with human judgments of observability and lead to consistent performance gains across simulated and real‑robot tasks.</p>
-        <p>Inference: Improving data quality by pruning low‑observability demos can be more effective than simply collecting more demonstrations, echoing scaling‑law insights that quality can dominate quantity.</p>
-        <p>Limits: The method requires an auxiliary observation channel and a separate density model; tasks lacking such side‑information may not benefit, and the score’s reliability on out‑of‑distribution environments remains untested.</p>
+        <p>Evidence: Executable LTF annotations trained on token literals achieve superior fidelity and higher F1 scores at natural prevalence compared to traditional LLM descriptions.</p>
+        <p>Inference: Formulating feature annotation as a Boolean function learning task uncovers finer strata in feature dictionaries that balanced evaluations completely miss.</p>
+        <p>Limits: The method relies on exact token and context literals, which may require adaptation when applied to continuous or highly abstract multimodal representations.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Quality over Quantity</strong> Discarding 40 % of demonstrations improves success, showing that better‑curated data beats larger, noisy datasets.</li>
-            <li><strong>Information‑theoretic curation</strong> FOCUS provides a principled, label‑free metric to evaluate and filter robot data before training.</li>
+            <li><strong>Natural prevalence collapse</strong> LLM descriptions evaluated on balanced accuracy fail severely when tested at natural feature prevalence rates.</li>
+            <li><strong>Executable annotations</strong> Treating feature annotation as a Boolean function over token literals yields robust per-token detectors.</li>
+            <li><strong>Compute efficiency</strong> Over 147k features across three Gemma dictionaries were analyzed in just 7 hours on a single node without any LLMs.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> Observability‑aware curation offers a concrete path to more data‑efficient robot learning, aligning with broader trends that smarter data beats more data.</p>
+        <p class="story-close"><strong>The takeaway:</strong> By grounding feature interpretability in rigorous Boolean functions rather than fuzzy LLM descriptions, we can finally map neural representations with true statistical fidelity.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / Compute Efficiency</span><h2>Self‑Sparsifying JEPA cuts storage 12× while gaining accuracy</h2><p>S²‑JEPA adaptively enforces sparsity during training, reaching ~96 % sparsity and still beating dense baselines on CIFAR‑100 and ImageNet‑100. The resulting codes enable 11× faster exact CPU search and a 10× smaller index.</p><p class="why"><b>Why this matters:</b> Shows how aggressive sparsity can improve both compute and storage efficiency.</p><p class="source"><a href="https://arxiv.org/abs/2612.29447">Read the paper ↗</a></p></article>
-      <article class="card small"><span class="number">02 / Embedding Compression</span><h2>GeoPres preserves geometry in compressed text embeddings</h2><p>GeoPres learns a linear map that explicitly keeps pairwise distances, outperforming other post‑hoc reduction methods on clustering and retrieval tasks. It enables up to 90 % compression with minimal downstream loss.</p><p class="why"><b>Why this matters:</b> Provides a concrete example of data‑efficient representation, relevant to scaling‑law trade‑offs.</p><p class="source"><a href="https://arxiv.org/abs/2612.29450">Read the paper ↗</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating observability metrics across domains</h2><p>Future work should test FOCUS on tasks without auxiliary cameras, and compare it against alternative signal‑to‑noise measures. Cross‑robot benchmarks would reveal how well the score generalizes beyond the six tasks reported.</p><p class="why"><b>Why this matters:</b> Ensures the community can trust and extend the observability framework.</p></article>
+      <article class="card small"><span class="number">01 / ROBOTICS DATA</span><h2>Data Curation via Observability Estimation</h2><p>Demonstrations often omit action-relevant information even when successful, making data quality difficult to assess. FOCUS uses conditional mutual information to quantify observability and prune low-quality trajectories, boosting success rates by 20.5 percentage points.</p><p class="why"><b>Why this matters:</b> Demonstrates that selective data pruning based on information-theoretic metrics outperforms naive quantity scaling in robotics.</p><p class="source"><a href="https://arxiv.org/abs/2612.29411">Read arXiv:2612.29411 ↗</a></p></article>
+      <article class="card small"><span class="number">02 / MODEL EFFICIENCY</span><h2>Self-Sparsifying Representations in JEPA</h2><p>Aggressive representation sparsity often degrades optimization due to shrinking gradients early in training. S^2-JEPA dynamically paces sparsification using loss curvature and density corrections, retaining high accuracy while achieving up to 12x storage savings.</p><p class="why"><b>Why this matters:</b> Highlights how adaptive sparsity scheduling overcomes traditional optimization penalties in representation learning.</p><p class="source"><a href="https://arxiv.org/abs/2612.29447">Read arXiv:2612.29447 ↗</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Evaluating Representation Fidelity Beyond Balanced Metrics</h2><p>As feature dictionaries scale, engineers must audit whether evaluation metrics reflect production data distributions or merely artifact-prone benchmarks. Validating models at natural data prevalence prevents costly misallocations of compute and storage.</p><p class="why"><b>Why this matters:</b> Ensures scaling strategies account for realistic operational conditions rather than synthetic test distributions.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“FOCUS improves closed‑loop policy success by an average of 20.5 percentage points while using only 60 % of the demonstrations.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29411">Gao et al., What Your Policy Cannot See</a></cite><p class="why"><b>Why this matters:</b> Summarizes the core empirical benefit of the proposed metric.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Conditional mutual information between an auxiliary observation and actions, given policy observations, quantifies observability.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29411">Gao et al., What Your Policy Cannot See</a></cite><p class="why"><b>Why this matters:</b> Highlights the novel theoretical formulation introduced by the authors.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. FOCUS is defined as I(A;O_aux | O_policy)." data-incorrect-feedback="Not quite. It’s a conditional mutual information, not plain mutual information or entropy.">
-        <span class="tag">Reader question</span><p>What does the FOCUS metric measure?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Annotating a feature is equivalent to learning a Boolean function over the one-hot encoding of a token and its context.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29416">Aditya N. Singh, Executable annotations of SAE features</a></cite><p class="why"><b>Why this matters:</b> Redefines the core mechanism of mechanistic interpretability from descriptive text generation to boolean function learning.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Our simple method statistically significantly outperforms the others, on average, including in comparisons against more costly and complex non-post-hoc methods.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29450">Konstantinos Kalyfommatos et al., On Post-Hoc Dimensionality Reduction of Text Embeddings</a></cite><p class="why"><b>Why this matters:</b> Emphasizes the effectiveness of streamlined post-hoc geometry preservation over heavy architectural modifications.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Natural prevalence evaluation reveals that LLM descriptions collapse to 0.01-0.05 F1 scores and over-represent concepts." data-incorrect-feedback="Not quite. Standard LLM descriptions experience a severe performance drop and over-estimate concept prevalence at natural scales.">
+        <span class="tag">Reader question</span><p>What happens to LLM-generated SAE feature descriptions when they are rescored at natural prevalence rates?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">The mutual information between actions and policy observations</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">The conditional mutual information between an auxiliary observation and actions given policy observations</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">The entropy of the robot’s policy network</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Their accuracy increases significantly due to higher sample density.</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">They collapse to low F1 scores and describe concepts that are far more prevalent than the feature.</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">They match the performance of monotone linear threshold functions.</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Dive deeper into the FOCUS framework and its code (if released) by checking the primary paper.</p></div><a href="https://arxiv.org/abs/2612.29411">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Explore the complete code and executable annotations for 147k features at the official repository.</p></div><a href="https://arxiv.org/abs/2612.29416">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -194,7 +195,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                                const rq = document.getElementById('reader-question');
+                                                      const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
