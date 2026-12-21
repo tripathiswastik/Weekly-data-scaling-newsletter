@@ -107,60 +107,60 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #49</strong> <time id="issue-date" datetime="2026-12-20">· Sun, Dec 20, 2026</time></span><span id="next-date">Next brief: Mon, December 21, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #50</strong> <time id="issue-date" datetime="2026-12-21">· Mon, Dec 21, 2026</time></span><span id="next-date">Next brief: Tue, December 22, 2026</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                                    <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                        <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Interpretability &amp; Data</span></div>
-        <h2 id="feature-title">Executable Annotations Replace LLM Descriptions for Sparse Autoencoder Features</h2>
-        <p class="story-dek">By formulating feature annotation as learning a Boolean function over tokens, researchers bypass costly LLM pipelines to evaluate sparse features accurately at natural prevalence.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Data Contamination &amp; Generalization</span></div>
+        <h2 id="feature-title">One Bond Away: How Data Leakage Masks Generalization Limits in Mass Spectrometry</h2>
+        <p class="story-dek">Evaluating de novo molecular structure elucidation reveals that simulated augmentation often reintroduces close test analogs, inflating accuracy metrics from under 1% to near 100%.</p>
       </header>
       <div class="story-content">
-        <p>Sparse autoencoder (SAE) features are widely used to interpret internal model mechanisms, but their evaluation has long relied on balanced-accuracy tests using LLM descriptions. When rescored at natural token prevalence, these descriptions frequently collapse, revealing concepts that are vastly more prevalent than the underlying features. A new study demonstrates that feature annotation is mathematically equivalent to learning a Boolean function over token encodings and their contexts, entirely eliminating the need for LLMs in the interpretation loop. (<a href="https://arxiv.org/abs/2612.29416">Primary paper ↗</a>)</p>
-        <h3>The Natural Prevalence Collapse</h3>
-        <p>Standard evaluations of SAE features typically test descriptions against balanced datasets, masking the severe distribution shift encountered in real text where features fire at ultra-low frequencies (around 10^-4 prevalence). When tested at this natural scale, typical LLM-generated descriptions degrade sharply in F1 score.</p>
-        <p>This discrepancy means that current interpretability benchmarks often validate concepts that bear little resemblance to how features actually behave in production. Addressing this requires direct, per-token detector evaluations rather than generalized natural language summaries.</p>
-        <h3>Monotone Linear Threshold Functions at Scale</h3>
-        <p>To solve this, the author frames annotation as learning a monotone linear threshold function (LTF) over (offset, token) literals. Applied across three GemmaScope dictionaries, the resulting executable annotations outscore LLM descriptions on standard benchmarks while scoring up to 24x higher at natural prevalence.</p>
-        <p>Beyond classification metrics, these LTF weights expose underlying structural phenomena like multilingual concepts, boilerplate formatting templates, and superposition directly. The approach generalizes seamlessly, successfully recovering structural motifs in protein language models without modification.</p>
+        <p>Machine learning benchmarks rely on strict data separation between training and test sets to fairly measure true out-of-distribution generalization. However, in scientific domains like mass spectrometry, standard pipelines that use simulated augmentation frequently create implicit overlaps. Musielinski et al. demonstrate that when test molecules have training neighbors within a single bond edit, models bypass complex structural reasoning and instead perform simple analog recall, severely distorting performance evaluations. (<a href="https://arxiv.org/abs/2612.31335">Primary paper ↗</a>)</p>
+        <h3>The Illusion of De Novo Discovery</h3>
+        <p>MassSpecGym evaluates how well machine learning models can perform de novo molecular structure elucidation from experimental spectra. The researchers discovered that in standard augmentation corpora like ICEBERG, nearly 64% of test molecules possessed a training neighbor within a ten-edit threshold, with many sitting just one bond away.</p>
+        <p>To quantify the impact of this hidden exposure, the authors compared models trained on randomly sampled pools versus those subjected to targeted removal of close structural analogs. Mean top-10 structure recovery collapsed from 12.12% down to 0.72% when strict ten-edit separation was enforced, proving that high baseline scores were largely an artifact of memorized nearest neighbors.</p>
+        <h3>AURIC and the Spectrum-to-Fingerprint Bottleneck</h3>
+        <p>To resolve this flaw without sacrificing dataset scale, the authors introduce AURIC—a massive corpus comprising over 16.7 million screened training entries and 254 million simulated spectra, all filtered to respect the ten-edit threshold. Expanding this properly screened single-simulator pool successfully improved underlying fingerprint prediction.</p>
+        <p>Crucially, when tested with an oracle decoder receiving true structural fingerprints, performance surged past 91% recovery. This stark contrast confirms that the primary recovery bottleneck in modern mass spectrometry models lies entirely in spectrum-to-fingerprint inference rather than downstream structure decoding.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: Executable LTF annotations trained on token literals achieve superior fidelity and higher F1 scores at natural prevalence compared to traditional LLM descriptions.</p>
-        <p>Inference: Formulating feature annotation as a Boolean function learning task uncovers finer strata in feature dictionaries that balanced evaluations completely miss.</p>
-        <p>Limits: The method relies on exact token and context literals, which may require adaptation when applied to continuous or highly abstract multimodal representations.</p>
+        <p>Evidence: Removing test analogs within a ten-edit threshold causes model top-10 recovery accuracy to plummet from double digits to fractions of a percent.</p>
+        <p>Inference: Many reported advances in spectral machine learning reflect analog recall and memorization rather than genuine de novo structural reasoning.</p>
+        <p>Limits: The findings focus specifically on mass spectrometry and molecular structure elucidation; however, the broader lesson regarding leakage in simulated augmentation applies to all spatial and scientific domains.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Natural prevalence collapse</strong> LLM descriptions evaluated on balanced accuracy fail severely when tested at natural feature prevalence rates.</li>
-            <li><strong>Executable annotations</strong> Treating feature annotation as a Boolean function over token literals yields robust per-token detectors.</li>
-            <li><strong>Compute efficiency</strong> Over 147k features across three Gemma dictionaries were analyzed in just 7 hours on a single node without any LLMs.</li>
+            <li><strong>Strict Analog Separation</strong> Simulated augmentation corpora must be aggressively filtered against test sets to prevent hidden data contamination.</li>
+            <li><strong>The Inference Bottleneck</strong> Spectrum-to-fingerprint translation remains the primary hurdle holding back accurate de novo molecular discovery.</li>
+            <li><strong>True Generalization</strong> Models evaluated under rigorous ten-edit thresholds reveal a vast performance gap between recall and true structure prediction.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> By grounding feature interpretability in rigorous Boolean functions rather than fuzzy LLM descriptions, we can finally map neural representations with true statistical fidelity.</p>
+        <p class="story-close"><strong>The takeaway:</strong> Ensuring genuine structural separation in training data is mandatory if benchmark accuracy is to serve as a trustworthy proxy for real-world scientific discovery.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / ROBOTICS DATA</span><h2>Data Curation via Observability Estimation</h2><p>Demonstrations often omit action-relevant information even when successful, making data quality difficult to assess. FOCUS uses conditional mutual information to quantify observability and prune low-quality trajectories, boosting success rates by 20.5 percentage points.</p><p class="why"><b>Why this matters:</b> Demonstrates that selective data pruning based on information-theoretic metrics outperforms naive quantity scaling in robotics.</p><p class="source"><a href="https://arxiv.org/abs/2612.29411">Read arXiv:2612.29411 ↗</a></p></article>
-      <article class="card small"><span class="number">02 / MODEL EFFICIENCY</span><h2>Self-Sparsifying Representations in JEPA</h2><p>Aggressive representation sparsity often degrades optimization due to shrinking gradients early in training. S^2-JEPA dynamically paces sparsification using loss curvature and density corrections, retaining high accuracy while achieving up to 12x storage savings.</p><p class="why"><b>Why this matters:</b> Highlights how adaptive sparsity scheduling overcomes traditional optimization penalties in representation learning.</p><p class="source"><a href="https://arxiv.org/abs/2612.29447">Read arXiv:2612.29447 ↗</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Evaluating Representation Fidelity Beyond Balanced Metrics</h2><p>As feature dictionaries scale, engineers must audit whether evaluation metrics reflect production data distributions or merely artifact-prone benchmarks. Validating models at natural data prevalence prevents costly misallocations of compute and storage.</p><p class="why"><b>Why this matters:</b> Ensures scaling strategies account for realistic operational conditions rather than synthetic test distributions.</p></article>
+      <article class="card small"><span class="number">01 / REINFORCEMENT LEARNING</span><h2>SOLO: Self-Supervised On-Policy RL from Offline Agent Interactions</h2><p>SOLO converts recorded offline trajectories into self-supervised reasoning tasks, eliminating the need to build complex interactive environments. The method outperforms behavior cloning and provides a robust initialization that transfers effectively to unseen tasks.</p><p class="why"><b>Why this matters:</b> Demonstrates how to scale agent policies using offline data without live simulation environments.</p><p class="source"><a href="https://arxiv.org/abs/2612.31328">Read arXiv:2612.31328 ↗</a></p></article>
+      <article class="card small"><span class="number">02 / REPRESENTATION LEARNING</span><h2>Structural Curvature Decomposition for OOD Prediction</h2><p>SCD provides a mathematically complete decomposition of distortions in nonlinear dimensionality reduction, allowing models to regularize and extrapolate physical processes. Applied to single-cell and bulk RNA sequencing, it consistently outperforms standard techniques in predicting gene expression under unseen conditions.</p><p class="why"><b>Why this matters:</b> Offers a principled mathematical approach to improving out-of-distribution generalization in high-dimensional biological data.</p><p class="source"><a href="https://arxiv.org/abs/2612.31348">Read arXiv:2612.31348 ↗</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Auditing Augmentation Pipelines for Implicit Contamination</h2><p>Engineering teams building generative models on augmented scientific datasets should systematically verify nearest-neighbor distances between split boundaries. Small structural edits in synthetic data can quietly destroy true out-of-distribution evaluation integrity.</p><p class="why"><b>Why this matters:</b> Highlights a critical audit step for all data-centric machine learning pipelines relying on simulation.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Annotating a feature is equivalent to learning a Boolean function over the one-hot encoding of a token and its context.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29416">Aditya N. Singh, Executable annotations of SAE features</a></cite><p class="why"><b>Why this matters:</b> Redefines the core mechanism of mechanistic interpretability from descriptive text generation to boolean function learning.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Our simple method statistically significantly outperforms the others, on average, including in comparisons against more costly and complex non-post-hoc methods.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.29450">Konstantinos Kalyfommatos et al., On Post-Hoc Dimensionality Reduction of Text Embeddings</a></cite><p class="why"><b>Why this matters:</b> Emphasizes the effectiveness of streamlined post-hoc geometry preservation over heavy architectural modifications.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Natural prevalence evaluation reveals that LLM descriptions collapse to 0.01-0.05 F1 scores and over-represent concepts." data-incorrect-feedback="Not quite. Standard LLM descriptions experience a severe performance drop and over-estimate concept prevalence at natural scales.">
-        <span class="tag">Reader question</span><p>What happens to LLM-generated SAE feature descriptions when they are rescored at natural prevalence rates?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Structural separation must extend to simulated augmentation if benchmark accuracy is to measure generalization.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.31335">Karol Musielinski, Fanurs Chi-En Teh, Artur Dubrawski, One Bond Away: In Silico Training Spectra Turn De Novo Structure Elucidation Into Analog Recall</a></cite><p class="why"><b>Why this matters:</b> Captures the central thesis regarding the hidden risks of contaminated simulation pipelines.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“FrameSig-MMD responds to defects in local backbone geometry, coordinate noise, and changes in set composition without using a trained network.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.31333">Barbora Barancikova, Cristopher Salvi, FrameSig-MMD: an SE(3) signature kernel distributional metric for protein backbones</a></cite><p class="why"><b>Why this matters:</b> Emphasizes the value of fast, network-free distributional metrics for evaluating generative models.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Removing close structural neighbors revealed that high initial accuracy was driven by analog recall rather than true generalization." data-incorrect-feedback="Not quite. Eliminating near-neighbor test analogs caused performance to drop precipitously from double digits to under one percent.">
+        <span class="tag">Reader question</span><p>What happened to mean top-10 structure recovery when test analogs within a ten-edit threshold were removed from the training data?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Their accuracy increases significantly due to higher sample density.</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">They collapse to low F1 scores and describe concepts that are far more prevalent than the feature.</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">They match the performance of monotone linear threshold functions.</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It increased significantly due to reduced noise.</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">It fell sharply from 12.12% to 0.72%.</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It remained completely unchanged across all seeds.</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Explore the complete code and executable annotations for 147k features at the official repository.</p></div><a href="https://arxiv.org/abs/2612.29416">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Explore the full details and methodology behind screening mass spectrometry augmentation corpora in the primary paper.</p></div><a href="https://arxiv.org/abs/2612.31335">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -195,7 +195,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                                      const rq = document.getElementById('reader-question');
+                                                            const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
