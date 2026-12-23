@@ -107,60 +107,59 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #50</strong> <time id="issue-date" datetime="2026-12-21">· Mon, Dec 21, 2026</time></span><span id="next-date">Next brief: Tue, December 22, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #52</strong> <time id="issue-date" datetime="2026-12-23">· Wed, Dec 23, 2026</time></span><span id="next-date">Next brief: Thu, December 24, 2026</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                                        <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                            <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Data Contamination &amp; Generalization</span></div>
-        <h2 id="feature-title">One Bond Away: How Data Leakage Masks Generalization Limits in Mass Spectrometry</h2>
-        <p class="story-dek">Evaluating de novo molecular structure elucidation reveals that simulated augmentation often reintroduces close test analogs, inflating accuracy metrics from under 1% to near 100%.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Model Scaling</span></div>
+        <h2 id="feature-title">One MoE, Many Sizes: Nested-MoE Cuts Memory, Keeps Accuracy</h2>
+        <p class="story-dek">A two‑stage framework turns a single pretrained mixture‑of‑experts model into a nested family that serves any memory budget while preserving most of the teacher’s performance.</p>
       </header>
       <div class="story-content">
-        <p>Machine learning benchmarks rely on strict data separation between training and test sets to fairly measure true out-of-distribution generalization. However, in scientific domains like mass spectrometry, standard pipelines that use simulated augmentation frequently create implicit overlaps. Musielinski et al. demonstrate that when test molecules have training neighbors within a single bond edit, models bypass complex structural reasoning and instead perform simple analog recall, severely distorting performance evaluations. (<a href="https://arxiv.org/abs/2612.31335">Primary paper ↗</a>)</p>
-        <h3>The Illusion of De Novo Discovery</h3>
-        <p>MassSpecGym evaluates how well machine learning models can perform de novo molecular structure elucidation from experimental spectra. The researchers discovered that in standard augmentation corpora like ICEBERG, nearly 64% of test molecules possessed a training neighbor within a ten-edit threshold, with many sitting just one bond away.</p>
-        <p>To quantify the impact of this hidden exposure, the authors compared models trained on randomly sampled pools versus those subjected to targeted removal of close structural analogs. Mean top-10 structure recovery collapsed from 12.12% down to 0.72% when strict ten-edit separation was enforced, proving that high baseline scores were largely an artifact of memorized nearest neighbors.</p>
-        <h3>AURIC and the Spectrum-to-Fingerprint Bottleneck</h3>
-        <p>To resolve this flaw without sacrificing dataset scale, the authors introduce AURIC—a massive corpus comprising over 16.7 million screened training entries and 254 million simulated spectra, all filtered to respect the ten-edit threshold. Expanding this properly screened single-simulator pool successfully improved underlying fingerprint prediction.</p>
-        <p>Crucially, when tested with an oracle decoder receiving true structural fingerprints, performance surged past 91% recovery. This stark contrast confirms that the primary recovery bottleneck in modern mass spectrometry models lies entirely in spectrum-to-fingerprint inference rather than downstream structure decoding.</p>
+        <p>Mixture‑of‑experts (MoE) models achieve state‑of‑the‑art scaling by activating only a few experts per token, but the full expert set must stay in memory, forcing a separate checkpoint for each hardware tier. Nested‑MoE shows how to reuse one checkpoint, dynamically pruning experts without breaking reasoning closure, and then jointly distilling the resulting sub‑models. (<a href="https://arxiv.org/abs/2612.37744">Primary paper ↗</a>)</p>
+        <h3>How Nested‑MoE works</h3>
+        <p>Stage 1 reorders experts by a signed cross‑expert interaction score and removes intact experts across memory boundaries, retaining layer inputs and end‑position information to keep the model’s internal logic intact.</p>
+        <p>Stage 2 introduces verifier‑protected joint distillation: each prompt is answered by a pair of sub‑models, and when the smaller one passes verification the larger one’s gradients on overlapping experts are blocked, preventing degradation.</p>
+        <h3>Empirical gains across backbones</h3>
+        <p>Across seven multimodal MoE backbones (Qwen, GLM, DeepSeek) and nine benchmarks, Nested‑MoE beats static expert pruning before any recovery and surpasses width‑sliced supernets by 10–36 points after recovery.</p>
+        <p>At half capacity, Qwen3.5‑35B‑A3B retains 97.1% of teacher accuracy with 45.9% less BF16 weight memory, and DeepSeek‑V4.1‑Flash keeps 98.4% accuracy while cutting memory by 28.8%.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: Removing test analogs within a ten-edit threshold causes model top-10 recovery accuracy to plummet from double digits to fractions of a percent.</p>
-        <p>Inference: Many reported advances in spectral machine learning reflect analog recall and memorization rather than genuine de novo structural reasoning.</p>
-        <p>Limits: The findings focus specifically on mass spectrometry and molecular structure elucidation; however, the broader lesson regarding leakage in simulated augmentation applies to all spatial and scientific domains.</p>
+        <p>Evidence: Nested‑MoE consistently delivers higher accuracy per memory unit than existing pruning or supernet methods across diverse MoE architectures.</p>
+        <p>Inference: A carefully ordered, verification‑guided pruning pipeline can create a strict nesting of sub‑models without costly re‑training, suggesting a new compute‑optimal allocation strategy for MoE deployments.</p>
+        <p>Limits: The approach still relies on offline teacher responses and a verification step that may be less effective for tasks lacking a clear correctness signal; real‑time adaptation to changing hardware constraints remains untested.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Strict Analog Separation</strong> Simulated augmentation corpora must be aggressively filtered against test sets to prevent hidden data contamination.</li>
-            <li><strong>The Inference Bottleneck</strong> Spectrum-to-fingerprint translation remains the primary hurdle holding back accurate de novo molecular discovery.</li>
-            <li><strong>True Generalization</strong> Models evaluated under rigorous ten-edit thresholds reveal a vast performance gap between recall and true structure prediction.</li>
+            <li><strong>One checkpoint, many budgets</strong> Nested‑MoE eliminates the storage explosion caused by keeping separate checkpoints for each memory tier.</li>
+            <li><strong>Verification protects performance</strong> Blocking gradient updates on overlapping experts when the smaller model passes verification prevents accuracy loss in larger models.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> Ensuring genuine structural separation in training data is mandatory if benchmark accuracy is to serve as a trustworthy proxy for real-world scientific discovery.</p>
+        <p class="story-close"><strong>The takeaway:</strong> Nested‑MoE offers a practical path to scalable, memory‑flexible MoE deployment, turning a single pretrained checkpoint into a family of efficient, high‑performing models.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / REINFORCEMENT LEARNING</span><h2>SOLO: Self-Supervised On-Policy RL from Offline Agent Interactions</h2><p>SOLO converts recorded offline trajectories into self-supervised reasoning tasks, eliminating the need to build complex interactive environments. The method outperforms behavior cloning and provides a robust initialization that transfers effectively to unseen tasks.</p><p class="why"><b>Why this matters:</b> Demonstrates how to scale agent policies using offline data without live simulation environments.</p><p class="source"><a href="https://arxiv.org/abs/2612.31328">Read arXiv:2612.31328 ↗</a></p></article>
-      <article class="card small"><span class="number">02 / REPRESENTATION LEARNING</span><h2>Structural Curvature Decomposition for OOD Prediction</h2><p>SCD provides a mathematically complete decomposition of distortions in nonlinear dimensionality reduction, allowing models to regularize and extrapolate physical processes. Applied to single-cell and bulk RNA sequencing, it consistently outperforms standard techniques in predicting gene expression under unseen conditions.</p><p class="why"><b>Why this matters:</b> Offers a principled mathematical approach to improving out-of-distribution generalization in high-dimensional biological data.</p><p class="source"><a href="https://arxiv.org/abs/2612.31348">Read arXiv:2612.31348 ↗</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Auditing Augmentation Pipelines for Implicit Contamination</h2><p>Engineering teams building generative models on augmented scientific datasets should systematically verify nearest-neighbor distances between split boundaries. Small structural edits in synthetic data can quietly destroy true out-of-distribution evaluation integrity.</p><p class="why"><b>Why this matters:</b> Highlights a critical audit step for all data-centric machine learning pipelines relying on simulation.</p></article>
+      <article class="card small"><span class="number">01 / Model Families</span><h2>Dynamic memory budgets from one MoE</h2><p>Nested‑MoE lets operators choose any memory budget at inference time without loading a new checkpoint. The nested structure guarantees that smaller sub‑models are strict subsets of larger ones.</p><p class="why"><b>Why this matters:</b> Simplifies model management across heterogeneous hardware fleets.</p><p class="source"><a href="https://arxiv.org/abs/2612.37744">Read the paper</a></p></article>
+      <article class="card small"><span class="number">02 / Efficient Inference</span><h2>Verifier‑protected joint distillation</h2><p>By verifying the smaller model’s predictions before updating the larger one, Nested‑MoE preserves reasoning closure across budgets. This reduces the need for costly post‑hoc fine‑tuning.</p><p class="why"><b>Why this matters:</b> Maintains accuracy while drastically cutting compute during adaptation.</p><p class="source"><a href="https://github.com/Transl9/Nested-MoE">Explore the code</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Open questions on nested expert removal</h2><p>Future work should test how well the verification step works for tasks without a binary correctness signal and whether the method can adapt online to fluctuating memory constraints. Understanding these limits will guide broader adoption.</p><p class="why"><b>Why this matters:</b> Ensures the technique scales beyond current benchmark settings.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Structural separation must extend to simulated augmentation if benchmark accuracy is to measure generalization.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.31335">Karol Musielinski, Fanurs Chi-En Teh, Artur Dubrawski, One Bond Away: In Silico Training Spectra Turn De Novo Structure Elucidation Into Analog Recall</a></cite><p class="why"><b>Why this matters:</b> Captures the central thesis regarding the hidden risks of contaminated simulation pipelines.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“FrameSig-MMD responds to defects in local backbone geometry, coordinate noise, and changes in set composition without using a trained network.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.31333">Barbora Barancikova, Cristopher Salvi, FrameSig-MMD: an SE(3) signature kernel distributional metric for protein backbones</a></cite><p class="why"><b>Why this matters:</b> Emphasizes the value of fast, network-free distributional metrics for evaluating generative models.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Removing close structural neighbors revealed that high initial accuracy was driven by analog recall rather than true generalization." data-incorrect-feedback="Not quite. Eliminating near-neighbor test analogs caused performance to drop precipitously from double digits to under one percent.">
-        <span class="tag">Reader question</span><p>What happened to mean top-10 structure recovery when test analogs within a ten-edit threshold were removed from the training data?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Nested‑MoE achieves higher average accuracy than static expert pruning before recovery and outperforms width‑sliced supernets by up to 36 points after recovery.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.37744">Tu et al., Nested‑MoE: Learning a Model Family Across Memory Budgets from One Pretrained MoE</a></cite><p class="why"><b>Why this matters:</b> Highlights the quantitative advantage over prior MoE scaling tricks.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“At half capacity, Qwen3.5‑35B‑A3B retains 97.1% of teacher accuracy with 45.9% less BF16 weight memory.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.37744">Tu et al., Nested‑MoE: Learning a Model Family Across Memory Budgets from One Pretrained MoE</a></cite><p class="why"><b>Why this matters:</b> Demonstrates concrete memory‑efficiency gains on a flagship model.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. The verification step blocks gradient updates on overlapping experts when the smaller model passes verification." data-incorrect-feedback="Not quite. The method relies on verifier‑protected joint distillation, not gradient clipping.">
+        <span class="tag">Reader question</span><p>What key mechanism prevents larger sub‑models from losing accuracy after pruning?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It increased significantly due to reduced noise.</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">It fell sharply from 12.12% to 0.72%.</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It remained completely unchanged across all seeds.</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Gradient clipping on all experts</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Verifier‑protected joint distillation</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Layer‑wise learning rate scaling</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Explore the full details and methodology behind screening mass spectrometry augmentation corpora in the primary paper.</p></div><a href="https://arxiv.org/abs/2612.31335">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Dive into the full Nested‑MoE methodology and code to try the framework on your own MoE models.</p></div><a href="https://arxiv.org/abs/2612.37744">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -195,7 +194,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                                            const rq = document.getElementById('reader-question');
+                                                                  const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
