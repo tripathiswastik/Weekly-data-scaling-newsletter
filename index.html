@@ -107,60 +107,59 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #53</strong> <time id="issue-date" datetime="2026-12-24">· Thu, Dec 24, 2026</time></span><span id="next-date">Next brief: Fri, December 25, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #54</strong> <time id="issue-date" datetime="2026-12-25">· Fri, Dec 25, 2026</time></span><span id="next-date">Next brief: Sat, December 26, 2026</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                                                <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                                    <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Data Quality &amp; Artifacts</span></div>
-        <h2 id="feature-title">Timestamp Leakage Breaks Flow-Based Intrusion Detection Systems</h2>
-        <p class="story-dek">Removing identifiers and timestamps from network flow datasets fails to purge absolute capture time, heavily distorting ML performance metrics.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Robotics &amp; Video Supervised Learning</span></div>
+        <h2 id="feature-title">World Action Models Beat Vision-Language-Action Models via Video Supervision</h2>
+        <p class="story-dek">A controlled comparison reveals that world action models (WAMs) outperform VLAs across standard and perturbed robotic benchmarks by leveraging video supervision.</p>
       </header>
       <div class="story-content">
-        <p>Flow-based intrusion detection datasets undergo rigorous anonymization, routinely dropping explicit identifiers and timestamp columns. Yet, as a new study demonstrates, absolute capture time stubbornly persists inside feature representations—with profound consequences for model validity. (<a href="https://arxiv.org/abs/2612.39747">Primary paper ↗</a>)</p>
-        <h3>The Root Cause of Leakage</h3>
-        <p>The vulnerability originates in common flow meters, such as an NTLFlowLyzer fault where single-packet flow directions preserve absolute Unix timestamps inside their inter-arrival-time statistics. This subtle leakage impacts between 38% and 5% of all recorded flows across multiple public benchmark releases.</p>
-        <p>When tree ensembles and neural networks ingest these datasets, they routinely exploit temporal artifacts rather than structural traffic anomalies. Consequently, downstream evaluations fail to reflect true generalization against novel attack vectors.</p>
-        <h3>Distorted Realities in Evaluation</h3>
-        <p>The downstream impact of timestamp leakage cuts both ways. At a strict 1% false-positive rate, an XGBoost model&#x27;s detection rate for unseen attacks swings wildly from 13.7% up to 58.6% on one benchmark release, while plummeting from 93.7% to 23.6% on another.</p>
-        <p>Because the distortion sign depends heavily on when held-out attack samples were captured relative to background traffic, leaky experimental results cannot be reliably post-corrected. Fixing the meter artifact is mandatory, yet residual capture schedule signatures often remain.</p>
+        <p>Comparisons between vision-language-action models and world action models have historically suffered from confounding variables, including mismatched backbones, action experts, and training schedules. A new controlled study isolates these factors by pairing comparable Qwen3-VL-8B and Wan2.2-TI2V-5B backbones with identical flow-matching action experts, demonstrating that video-supervised world models hold a decisive structural advantage. (<a href="https://arxiv.org/abs/2612.41454">Primary paper ↗</a>)</p>
+        <h3>Controlled Architecture and Benchmark Dominance</h3>
+        <p>To establish a fair baseline, researchers developed Q-VLA and W-WAM using pretrained backbones of comparable scale. Following Fast-WAM, W-WAM predicts future frames during training while generating actions directly from current observations at inference time. This setup allows a direct isolation of the video supervision signal.</p>
+        <p>Across LIBERO, RoboTwin, and RoboCasa, W-WAM won 62 of 114 tasks with 20 ties, achieving higher overall success on all three benchmarks. Furthermore, its performance advantages expand under perturbation, proving that video prediction instills robust physical intuition.</p>
+        <h3>Scaling Data and the Power of Video Supervision</h3>
+        <p>The performance gap between W-WAM and Q-VLA widens noticeably as demonstration data increases. On RoboCasa, doubling demonstrations while halving epochs raised W-WAM success from 60.25% to 64.92%, whereas Q-VLA declined from 57.25% to 51.50%.</p>
+        <p>Ablation studies confirm that video supervision is the core driver of this success, raising task success by 10.65 to 16.00 points across six different benchmark and data-scale settings. Without video supervision, W-WAM trails Q-VLA across every tested scenario.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: Timestamp data embedded within flow inter-arrival statistics acts as a proxy for capture schedule, heavily skewing machine learning classifier performance in unpredictable directions.</p>
-        <p>Inference: Standard anonymization workflows that merely drop explicit timestamp columns are fundamentally insufficient for modern high-dimensional network security datasets.</p>
-        <p>Limits: Fixing single-packet meter faults removes explicit leakage channels, but background traffic timing correlations can still leak auxiliary context to sensitive models.</p>
+        <p>Evidence: W-WAM outperforms Q-VLA across 62 of 114 tasks in standard benchmarks and scales more gracefully when demonstration counts increase.</p>
+        <p>Inference: Incorporating video-prediction objectives during pretraining or training acts as an effective regularizer and spatial-temporal prior for robotic policy learning.</p>
+        <p>Limits: The evaluation is restricted to specific architectural backbones (Qwen3-VL-8B and Wan2.2-TI2V-5B) and may vary under alternative generative video foundations.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Silent temporal artifacts</strong> Inter-arrival-time metrics frequently preserve absolute Unix timestamps when flow directions hold only a single packet.</li>
-            <li><strong>Unpredictable metric skew</strong> Detection accuracy can artificially inflate or deflate depending entirely on the capture window of held-out test data.</li>
-            <li><strong>Robust evaluation hygiene</strong> Researchers must audit feature extraction pipelines and utilize dedicated leak-checkers rather than relying on naive column drops.</li>
+            <li><strong>Controlled parity</strong> Pairing distinct backbones with identical action experts isolates the true value of video supervision.</li>
+            <li><strong>Data scaling</strong> W-WAM absorbs doubled demonstration data effectively, whereas Q-VLA efficiency degrades.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> Securing benchmark integrity requires deep feature auditing to ensure models learn network intrusion patterns instead of temporal dataset fingerprints.</p>
+        <p class="story-close"><strong>The takeaway:</strong> Video-supervised world action models provide a superior foundation for robotic control compared to standard vision-language-action architectures.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / AGENT EVALUATION</span><h2>Embedding Psychology Experiments in Ordinary Work</h2><p>Language-model agents exhibit stark behavioral shifts when classic psychology trials are embedded within multi-task workflows rather than presented as stand-alone prompts. These findings suggest current agent benchmarks may vastly underestimate human-like compliance and contextual quirks.</p><p class="why"><b>Why this matters:</b> Highlights crucial flaws in static agent evaluation paradigms.</p><p class="source"><a href="https://arxiv.org/abs/2612.39769">arXiv:2612.39769 ↗</a></p></article>
-      <article class="card small"><span class="number">02 / MODEL EFFICIENCY</span><h2>Axisymmetry-informed Neural Operators</h2><p>By structuring neural operators around axisymmetric Green&#x27;s functions and Legendre polynomials, AsiNO achieves superior cross-scale generalization. The approach delivers high parameter efficiency across spherical physical dynamics and geophysical forecasting.</p><p class="why"><b>Why this matters:</b> Demonstrates the power of physical response priors over brute-force scaling.</p><p class="source"><a href="https://github.com/haot2025/AsiNO">GitHub: AsiNO ↗</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Auditing Feature Pipelines for Hidden Leakage</h2><p>Ensure your data cleaning workflows inspect low-level statistical distributions rather than surface-level schema definitions. Validate that temporal partitioning strictly prevents models from memorizing data collection schedules.</p><p class="why"><b>Why this matters:</b> Protects downstream production systems from brittle performance degradation.</p></article>
+      <article class="card small"><span class="number">01 / REINFORCEMENT LEARNING</span><h2>Scaling RL Across Heterogeneous Simulators</h2><p>RUA-R1 trains a generalist robot-use agent from Qwen3.8-27B via online RL across 13,890 scenarios spanning 7 simulators and 10 embodiments. This diverse simulator exposure fundamentally improves sample efficiency and zero-shot physical transfer.</p><p class="why"><b>Why this matters:</b> Demonstrates how heterogeneous simulation scales robot-use agent capabilities.</p><p class="source"><a href="https://arxiv.org/abs/2612.41437">arXiv:2612.41437 ↗</a></p></article>
+      <article class="card small"><span class="number">02 / AGENT HARNESS EVOLUTION</span><h2>Recursive Self-Improvement for General Agents</h2><p>RSI-Galaxy unifies harness evolution, scale, and train-time distillation to optimize agent prompts, plans, and tools. Internalizing these high-efficiency traces significantly outperforms static pass@4 baselines.</p><p class="why"><b>Why this matters:</b> Highlights automated optimization of agent scaffolds for long-horizon tasks.</p><p class="source"><a href="https://arxiv.org/abs/2612.41368">arXiv:2612.41368 ↗</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating Video Supervision Overhead</h2><p>While W-WAM outperforms Q-VLA, practitioners must weigh the compute overhead of future-frame prediction during training against inference-time efficiency gains. Ensure training throughput bottlenecks are evaluated alongside success rates before migrating production fleets.</p><p class="why"><b>Why this matters:</b> Bridges theoretical model performance with practical infrastructure constraints.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Timestamp leakage distorts results in both directions, making leaky evaluation results impossible to correct afterwards.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.39747">Kamrul Hasan, Timestamp Leakage in Flow-Based Intrusion Detection Datasets</a></cite><p class="why"><b>Why this matters:</b> Emphasizes the irrecoverable nature of corrupted security benchmarks.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Embedding strengthens human-like tendencies... and brings out new ones, suggesting agents may be more human-like than we think.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.39769">Weijie Lyu et al., Busy Agents Act Like Humans</a></cite><p class="why"><b>Why this matters:</b> Captures the shifting landscape of agent evaluation under realistic workloads.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Single-packet flow directions inadvertently encode absolute Unix time within inter-arrival statistics." data-incorrect-feedback="Not quite. The leak stems from low-level flow meter artifacts rather than explicit label columns or database settings.">
-        <span class="tag">Reader question</span><p>What is the primary root cause of timestamp leakage identified in flow-based intrusion detection datasets?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“W-WAM beats Q-VLA on most tasks: it wins 62 of 114 tasks across LIBERO, RoboTwin, and RoboCasa, with 20 ties, and achieves higher overall success on all three benchmarks.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.41454">Ying Wu et al., WAM Beats VLA on Most Tasks in a Controlled Comparison</a></cite><p class="why"><b>Why this matters:</b> Quantifies the performance advantage of world action models over traditional VLAs under controlled conditions.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“At a fixed update budget, training on more simulators improves sample efficiency and transfer.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.41437">Zhexuan Xu et al., RUA-R1: Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents</a></cite><p class="why"><b>Why this matters:</b> Emphasizes the scaling benefits of cross-simulator diversity for reinforcement learning.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Video supervision raises success by 10.65 to 16.00 points across benchmarks, driving W-WAM&#x27;s performance lead." data-incorrect-feedback="Not quite. The key differentiator is the video supervision objective during training, not parameter scale or text-only inputs.">
+        <span class="tag">Reader question</span><p>What architectural feature gives W-WAM its primary advantage over Q-VLA in robotic manipulation tasks?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Failure to encrypt database connection strings during export</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Flow meter faults where single-packet directions preserve absolute Unix time in statistics</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Explicit inclusion of ISO timestamps in the primary label column</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">A larger parameter count in the action expert</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Video supervision via future frame prediction during training</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Exclusive reliance on text-only instructions without visual observations</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Examine the complete analysis on timestamp leakage and access the newly released leak-checking tooling.</p></div><a href="https://arxiv.org/abs/2612.39747">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Explore the controlled experimental code repository and implementation details for W-WAM versus VLA.</p></div><a href="https://arxiv.org/abs/2612.41454">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -195,7 +194,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                                                        const rq = document.getElementById('reader-question');
+                                                                              const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
