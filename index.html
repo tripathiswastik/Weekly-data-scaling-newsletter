@@ -107,59 +107,60 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #55</strong> <time id="issue-date" datetime="2026-12-26">· Sat, Dec 26, 2026</time></span><span id="next-date">Next brief: Sun, December 27, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #56</strong> <time id="issue-date" datetime="2026-12-27">· Sun, Dec 27, 2026</time></span><span id="next-date">Next brief: Mon, December 28, 2026</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                                                        <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                                            <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · World Action Models</span></div>
+        <div class="story-meta"><span class="tag">Today’s feature · World-Action Models</span></div>
         <h2 id="feature-title">WAM Beats VLA on Most Tasks in a Controlled Comparison</h2>
-        <p class="story-dek">A controlled evaluation reveals that world action models surpass vision-language-action architectures by leveraging video supervision.</p>
+        <p class="story-dek">By pairing comparable backbone scales with identical flow-matching action experts, researchers prove video supervision unlocks robust robotic policy generalization.</p>
       </header>
       <div class="story-content">
-        <p>Disentangling the performance differences between vision-language-action models (VLAs) and world action models (WAMs) has long been obscured by confounding variables in pretrained backbones and training schedules. A new study isolates these architectures by pairing comparable backbones with identical action experts, delivering definitive insights into how video supervision alters policy scaling. (<a href="https://arxiv.org/abs/2612.41454">Primary paper ↗</a>)</p>
-        <h3>Isolating Backbones and Action Experts</h3>
-        <p>To establish a rigorous baseline, researchers constructed Q-VLA and W-WAM using pretrained backbones of equivalent scale—Qwen3-VL-8B and Wan2.2-TI2V-5B. Each model was paired with an independently trained 638M-parameter flow-matching action expert of identical design, ensuring that performance variations stem directly from the underlying predictive paradigm rather than parameter counts or optimization tweaks.</p>
-        <p>By employing video supervision during training while generating actions directly from current observations at inference, W-WAM demonstrates that predicting future states provides a powerful inductive bias for robotic control tasks.</p>
-        <h3>Data Scaling and Robustness Under Perturbation</h3>
-        <p>When subjected to distribution shifts and perturbations across LIBERO-Plus and LIBERO-Pro benchmarks, W-WAM&#x27;s performance lead widens substantially. Furthermore, scaling data collection reveals a stark divergence: doubling demonstrations while halving epochs increases W-WAM success from 60.25% to 64.92%, whereas Q-VLA declines from 57.25% to 51.50%.</p>
-        <p>Video supervision accounts for a 10.65 to 16.00 percentage point boost across benchmark settings, proving that predictive world modeling is critical for data-efficient robotics generalization.</p>
+        <p>Disentangling whether world action models (WAMs) genuinely outperform vision-language-action models (VLAs) has long been clouded by confounding differences in backbones, data pipelines, and action heads. A new controlled comparison strips away these variables, pitting Qwen3-VL-8B against Wan2.2-TI2V-5B using identical flow-matching action experts. The findings reveal a decisive structural advantage for video-supervised action generation. (<a href="https://arxiv.org/abs/2612.41454">Primary paper ↗</a>)</p>
+        <h3>Controlled Backbones and Equal Terms</h3>
+        <p>To achieve a fair baseline, the authors couple each pretrained backbone with an independently trained 638M-parameter flow-matching action expert of identical design. Both policies—dubbed Q-VLA and W-WAM—are trained on identical robot demonstrations and schedules.</p>
+        <p>While W-WAM predicts future video frames exclusively during training to internalize dynamics, both models generate actions directly from current observations at inference time. This isolation of video supervision isolates its precise impact on downstream robot manipulation.</p>
+        <h3>Robustness and Scaling Dynamics</h3>
+        <p>W-WAM systematically outperforms Q-VLA across standard benchmarks, winning 62 of 114 tasks across LIBERO, RoboTwin, and RoboCasa with 20 ties. Under visual and dynamic perturbations, its performance lead widens substantially.</p>
+        <p>Data scaling dynamics further favor the WAM architecture. Doubling demonstrations while halving epochs on RoboCasa raises W-WAM success from 60.25% to 64.92%, whereas Q-VLA performance declines from 57.25% to 51.50%.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: W-WAM wins 62 of 114 tasks across LIBERO, RoboTwin, and RoboCasa, and its success increases when demonstration data is doubled.</p>
-        <p>Inference: Intermediate video prediction acts as an effective regularizer and feature learner for downstream robotic manipulation tasks.</p>
-        <p>Limits: The evaluation is currently restricted to specific flow-matching action experts and a curated set of simulation and real-world environments.</p>
+        <p>Evidence: W-WAM surpasses Q-VLA across multiple simulation suites, physical perturbation tests, and real-world trials, driven directly by video prediction supervision.</p>
+        <p>Inference: Pretraining on predictive video representations provides superior internal physics and spatial dynamics priors for downstream action execution compared to standard vision-language features.</p>
+        <p>Limits: The evaluation is currently bounded by specific scale pairs (5B-8B backbones) and particular robotic embodiment constraints, leaving multi-modal pretraining limits at massive scale open for future work.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Video supervision advantage</strong> Adds 10.65 to 16.00 points of success across benchmark and data-scale settings.</li>
-            <li><strong>Data scaling divergence</strong> Doubling demonstrations improves W-WAM performance while degrading Q-VLA efficiency.</li>
+            <li><strong>Video supervision advantage</strong> Adds 10.65 to 16.00 points of success across six distinct benchmark and data-scale settings.</li>
+            <li><strong>Perturbation resilience</strong> W-WAM wins 29 of 40 tasks on LIBERO-Plus and 32 of 40 on LIBERO-Pro under adverse conditions.</li>
+            <li><strong>Data efficiency</strong> W-WAM scales positively when demonstration counts are doubled and epochs halved, unlike its VLA counterpart.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> World action models provide a superior foundation for robotic control by harnessing intermediate video supervision for robust generalization.</p>
+        <p class="story-close"><strong>The takeaway:</strong> Video-supervised world-action models establish a clear performance and generalization ceiling over standard vision-language-action policies under controlled conditions.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / AGENT HARNESS</span><h2>RSI-Galaxy: Evolve, Scale and Internalize</h2><p>Recursive self-improvement frameworks can unify agent harness evolution, task scaling, and train-time distillation. Distilling high-efficiency traces into general agents significantly boosts execution success across complex tool-use benchmarks.</p><p class="why"><b>Why this matters:</b> Demonstrates how automated harness optimization scales agent performance.</p><p class="source"><a href="https://arxiv.org/abs/2612.41368">View paper ↗</a></p></article>
-      <article class="card small"><span class="number">02 / REINFORCEMENT LEARNING</span><h2>RUA-R1: Scaling RL Across Simulators</h2><p>Training generalist robot-use agents across diverse simulators, physics engines, and embodiments improves zero-shot transfer. Simulator diversity alters how physical generalization scales with interaction experience.</p><p class="why"><b>Why this matters:</b> Highlights the impact of heterogeneous simulation scaling on robotic zero-shot transfer.</p><p class="source"><a href="https://arxiv.org/abs/2612.41437">View paper ↗</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validate Action Expert Latency and Compute Overheads</h2><p>As world action models rely on video prediction during training, engineering teams must verify inference latency trade-offs. Ensure that flow-matching action overheads do not outweigh the generalization gains in real-time control loops.</p><p class="why"><b>Why this matters:</b> Critical production check for deploying heavy video-supervised models.</p></article>
+      <article class="card small"><span class="number">01 / ROBOTIC REINFORCEMENT LEARNING</span><h2>Scaling RL Across Heterogeneous Simulators</h2><p>RUA-R1 trains a generalist robot-use agent via online RL across 13,890 scenarios spanning seven simulators and ten embodiments. Simulator diversity fundamentally shifts how physical generalization scales with interaction experience.</p><p class="why"><b>Why this matters:</b> Demonstrates how massive simulation diversity prevents performance plateaus in robotic policy learning.</p><p class="source"><a href="https://arxiv.org/abs/2612.41437">arXiv:2612.41437 ↗</a></p></article>
+      <article class="card small"><span class="number">02 / FINANCIAL WORLD MODELS</span><h2>Predictive World Learning vs Direct Action</h2><p>LeJEPA-WM derives optimal compute allocations between task-agnostic predictive learning and portfolio policy optimization. Financial world models outperform direct supervision and return-prediction baselines under fixed compute budgets.</p><p class="why"><b>Why this matters:</b> Validates the compute efficiency of world model pretraining in extremely low signal-to-noise domains.</p><p class="source"><a href="https://arxiv.org/abs/2612.41421">arXiv:2612.41421 ↗</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Verifying Action Expert Convergence</h2><p>Ensure that flow-matching action experts are evaluated against identical inference latencies when comparing video-prediction overhead. Future infrastructure briefs should track end-to-end wall-clock time alongside nominal success rates.</p><p class="why"><b>Why this matters:</b> Operationalizing world models in real-time robotic loops requires strict control over temporal compute budgets.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“W-WAM beats VLA on most tasks: it wins 62 of 114 tasks across LIBERO, RoboTwin, and RoboCasa, and achieves higher overall success.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.41454">Ying Wu et al., WAM Beats VLA on Most Tasks in a Controlled Comparison</a></cite><p class="why"><b>Why this matters:</b> Summarizes the core comparative performance advantage of world action models over traditional VLAs.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“The advantage comes from video supervision: it raises success by 10.65-16.00 points across six benchmark and data-scale settings.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.41454">Ying Wu et al., WAM Beats VLA on Most Tasks in a Controlled Comparison</a></cite><p class="why"><b>Why this matters:</b> Identifies the specific mechanism driving the performance gains in W-WAM.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Video supervision raises success by 10.65 to 16.00 points across benchmark and data-scale settings." data-incorrect-feedback="Not quite. The performance advantage is directly attributed to video supervision during training.">
-        <span class="tag">Reader question</span><p>What primary mechanism drives W-WAM&#x27;s performance advantage over Q-VLA in the controlled comparison?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“W-WAM beats VLA on most tasks: it wins 62 of 114 tasks across LIBERO, RoboTwin, and RoboCasa, with 20 ties.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.41454">Ying Wu et al., WAM Beats VLA on Most Tasks in a Controlled Comparison</a></cite><p class="why"><b>Why this matters:</b> Highlights the sweeping empirical advantage of video supervision in robotic control.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“As interaction scales, uniform training in fixed domains plateaus, whereas pairing broader simulator and task coverage sustains gains.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.41437">Zhexuan Xu et al., RUA-R1: Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents</a></cite><p class="why"><b>Why this matters:</b> Captures the shifting scaling laws for reinforcement learning under environmental heterogeneity.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Video supervision provides superior spatial and temporal priors that lift downstream robot success rates." data-incorrect-feedback="Not quite. Both models utilize identical 638M-parameter flow-matching action experts; the performance gap stems from video supervision.">
+        <span class="tag">Reader question</span><p>What structural feature accounts for W-WAM&#x27;s performance advantage over Q-VLA in the featured study?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
           <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Using a larger parameter count in the action expert</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Incorporating video supervision during training</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Eliminating the need for text encoders entirely</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Incorporating video supervision and prediction during training</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Eliminating flow-matching in favor of discrete token classification</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Explore the controlled comparison code repository and implementation details for WAM vs VLA.</p></div><a href="https://arxiv.org/abs/2612.41454">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Explore the official code repository and experiment configurations for WAM-vs-VLA to reproduce these controlled comparisons.</p></div><a href="https://arxiv.org/abs/2612.41454">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -194,7 +195,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                                                                    const rq = document.getElementById('reader-question');
+                                                                                          const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
