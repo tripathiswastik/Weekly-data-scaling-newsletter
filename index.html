@@ -107,59 +107,58 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #57</strong> <time id="issue-date" datetime="2026-12-28">· Mon, Dec 28, 2026</time></span><span id="next-date">Next brief: Tue, December 29, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #58</strong> <time id="issue-date" datetime="2026-12-29">· Tue, Dec 29, 2026</time></span><span id="next-date">Next brief: Wed, December 30, 2026</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                                                                <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                                                    <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Vision‑Language Action</span></div>
-        <h2 id="feature-title">Video‑Supervised World Models Outpace Vision‑Language Agents</h2>
-        <p class="story-dek">A controlled study shows that world‑action models trained with video supervision beat vision‑language‑action models across multiple robot benchmarks, especially as data scales.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Data selection</span></div>
+        <h2 id="feature-title">Choosing Long-Context Data with RoPE-Filter Boosts LLM Performance</h2>
+        <p class="story-dek">A new frequency‑based filter picks documents with strong long‑range dependencies, letting LLMs learn longer contexts more efficiently.</p>
       </header>
       <div class="story-content">
-        <p>In a rare head‑to‑head comparison that holds backbones, action experts, and training schedules constant, the authors find that a video‑supervised world model (W‑WAM) consistently outperforms a vision‑language‑action model (Q‑VLA) on robot manipulation tasks, highlighting the power of richer visual supervision over sheer demonstration count. (<a href="https://arxiv.org/abs/2612.41454">Primary paper ↗</a>)</p>
-        <h3>Video supervision as data quality lever</h3>
-        <p>The authors compare two robot policies—W‑WAM and Q‑VLA—trained on identical backbones and action experts, differing only in whether the policy sees video frames during training.</p>
-        <p>Across six benchmark suites, W‑WAM consistently outperforms Q‑VLA, especially when the amount of demonstration data is doubled, indicating that video‑level supervision adds a qualitative edge beyond raw demonstration count.</p>
-        <h3>Scaling data reveals divergent trends</h3>
-        <p>When the number of demonstrations is doubled while halving epochs, W‑WAM’s success rises by up to 4.7 points whereas Q‑VLA’s drops, showing that the same compute budget benefits the video‑supervised model more.</p>
-        <p>Under distractor conditions, the performance gap widens further, suggesting that video cues improve robustness to distribution shift.</p>
+        <p>Long‑context capability is a key frontier for large language models, yet simply extending training sequences often yields marginal gains. The RoPE‑Filter paper introduces a principled metric that identifies texts where low‑frequency rotary‑position‑embedding (RoPE) bands dominate, delivering a data‑curation recipe that translates into measurable benchmark improvements. (<a href="https://arxiv.org/abs/2612.45342">Primary paper ↗</a>)</p>
+        <h3>Why data matters for long context</h3>
+        <p>Extending context windows without careful data curation can waste compute, because many long sequences lack the structural dependencies that LLMs need to learn.</p>
+        <p>Selecting texts rich in long‑range patterns ensures each additional token contributes meaningfully to the model&#x27;s ability to attend over distance.</p>
+        <h3>The Frequency‑band Selection Gain</h3>
+        <p>The authors define the Frequency‑band Selection Gain (FSG) as a distance‑resolved measure of how much each RoPE frequency band helps distinguish attended keys from distractors.</p>
+        <p>Empirically, low‑frequency bands show the highest FSG at long distances, allowing the filter to score and rank documents by their long‑range signal strength.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: W‑WAM beats Q‑VLA on 62 of 114 tasks, with larger margins on LIBERO‑Plus and LIBERO‑Pro, and the advantage grows with more data and under perturbations.</p>
-        <p>Inference: Video‑level supervision provides a higher‑quality learning signal that scales more efficiently than additional demonstrations alone, implying compute‑optimal allocation favors richer modalities.</p>
-        <p>Limits: The study isolates video supervision but does not explore other modalities, and the findings are tied to the specific backbones and task suite used; generalization to other domains remains open.</p>
+        <p>Evidence: Experiments on standard long‑context benchmarks show models trained on RoPE‑Filter‑selected data outperform those trained on uniformly sampled long sequences.</p>
+        <p>Inference: Smart data selection can close part of the performance gap that would otherwise require larger models or longer training.</p>
+        <p>Limits: The filter relies on the RoPE configuration of the target model and may need re‑tuning for radically different architectures or tokenizers.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Video tokens boost data efficiency</strong> Adding future video tokens during training yields 0.5–4.7 pp of success without extra compute.</li>
-            <li><strong>Scaling favors richer supervision</strong> W‑WAM’s advantage grows with more demonstrations, implying that supervision quality scales faster than quantity alone.</li>
+            <li><strong>Low‑frequency bands drive long‑range info</strong> The study finds that low‑frequency RoPE components consistently dominate attention at distances beyond 1 k tokens.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> In short, richer visual supervision can be more compute‑effective than simply adding more demonstrations.</p>
+        <p class="story-close"><strong>The takeaway:</strong> In short, smarter data selection can be as valuable as larger models for extending context windows.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / DATA QUALITY</span><h2>Future video tokens matter</h2><p>Training the action expert to attend to future video tokens adds up to 4.7 pp of success. This small architectural tweak leverages the same data more effectively.</p><p class="why"><b>Why this matters:</b> Shows how modest changes in data representation boost performance.</p><p class="source"><a href="https://arxiv.org/abs/2612.41454">Read the paper</a></p></article>
-      <article class="card small"><span class="number">02 / COMPUTE ALLOCATION</span><h2>Doubling data, halving epochs</h2><p>When demonstrations are doubled and training epochs halved, W‑WAM improves while Q‑VLA degrades, highlighting compute‑optimal allocation for video‑supervised models.</p><p class="why"><b>Why this matters:</b> Guides practitioners on where to invest compute.</p><p class="source"><a href="https://github.com/iPPLab/WAM-vs-VLA">See code</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Reproducibility checklist</h2><p>Confirm that video frames are only used during training, verify identical action‑expert architecture, and reproduce the scaling curves on LIBERO and RoboCasa.</p><p class="why"><b>Why this matters:</b> Ensures the reported gains are not artefacts of hidden differences.</p></article>
+      <article class="card small"><span class="number">01 / Scaling</span><h2>LexA scales adapter capacity via CPU memory</h2><p>LexA introduces a CPU‑resident lexical bank that expands fine‑tuning capacity while keeping GPU memory nearly constant. On a synthetic QA benchmark, scaling the bank from 4 K to 128 K entries raises accuracy from 27 % to 89 %.</p><p class="why"><b>Why this matters:</b> Shows how hardware‑aware data structures can unlock scaling without extra GPU cost.</p><p class="source"><a href="https://arxiv.org/abs/2612.45385">Read LexA</a></p></article>
+      <article class="card small"><span class="number">02 / RL audit</span><h2>RL Can Be Unscrambled reveals hidden rewards</h2><p>By comparing successive checkpoints, the paper reconstructs which responses were truly rewarded during reinforcement learning. The method exposed mismatches between claimed logs and actual weight updates in multiple runs.</p><p class="why"><b>Why this matters:</b> Highlights the importance of transparent training logs for reliable reward design.</p><p class="source"><a href="https://arxiv.org/abs/2612.45376">Read RL paper</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating RoPE‑Filter selections</h2><p>Future work should test the filter across diverse tokenizer vocabularies and on non‑English corpora to ensure the low‑frequency signal generalizes. Independent replication on open‑source long‑context datasets would strengthen confidence.</p><p class="why"><b>Why this matters:</b> Ensures the proposed metric is robust beyond the authors&#x27; experiments.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Video‑supervised world models gain 10–16 pp success across benchmarks, outpacing vision‑language agents.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.41454">Wu et al., WAM Beats VLA on Most Tasks in a Controlled Comparison</a></cite><p class="why"><b>Why this matters:</b> Captures the core quantitative advantage.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“The gap widens with more data, showing that supervision quality amplifies scaling benefits.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.41454">Wu et al., WAM Beats VLA on Most Tasks in a Controlled Comparison</a></cite><p class="why"><b>Why this matters:</b> Highlights the scaling insight.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. The paper reports 0.5–4.7 pp gains." data-incorrect-feedback="Not quite. The addition actually improves performance modestly.">
-        <span class="tag">Reader question</span><p>According to the study, what effect does adding future video tokens to the action expert have?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Low‑frequency RoPE bands consistently dominate attention at long distances across models.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.45342">Zhang et al., RoPE-Filter: Identifying Long-Range Dependencies for Long-Context Data Selection</a></cite><p class="why"><b>Why this matters:</b> Provides the empirical foundation for the filter’s design.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Training on RoPE‑Filter‑selected data yields higher scores on long‑context benchmarks than standard data.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.45342">Zhang et al., RoPE-Filter: Identifying Long-Range Dependencies for Long-Context Data Selection</a></cite><p class="why"><b>Why this matters:</b> Demonstrates the practical impact of the proposed data curation.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. The paper defines FSG as the key metric." data-incorrect-feedback="Not quite. The filter relies on the Frequency‑band Selection Gain, not token counts.">
+        <span class="tag">Reader question</span><p>What metric does RoPE‑Filter use to evaluate the long‑range relevance of a document?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">No measurable impact</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">A modest boost of up to ~5 pp</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">A large drop in performance</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Token frequency</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Frequency‑band Selection Gain (FSG)</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">BLEU score</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Dive deeper into the methodology and code by reading the full paper or checking the GitHub repository.</p></div><a href="https://arxiv.org/abs/2612.41454">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Join the discussion on how RoPE‑Filter reshapes long‑context data pipelines.</p></div><a href="https://arxiv.org/abs/2612.45342">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -194,7 +193,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                                                                                const rq = document.getElementById('reader-question');
+                                                                                                      const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
