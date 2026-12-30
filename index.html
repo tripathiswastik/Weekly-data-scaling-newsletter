@@ -107,58 +107,60 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #58</strong> <time id="issue-date" datetime="2026-12-29">· Tue, Dec 29, 2026</time></span><span id="next-date">Next brief: Wed, December 30, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #59</strong> <time id="issue-date" datetime="2026-12-30">· Wed, Dec 30, 2026</time></span><span id="next-date">Next brief: Thu, December 31, 2026</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                                                                    <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                                                        <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Data selection</span></div>
-        <h2 id="feature-title">Choosing Long-Context Data with RoPE-Filter Boosts LLM Performance</h2>
-        <p class="story-dek">A new frequency‑based filter picks documents with strong long‑range dependencies, letting LLMs learn longer contexts more efficiently.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Optimizer Scaling</span></div>
+        <h2 id="feature-title">Toner: Shaping Muon and AdamW with Input Geometry</h2>
+        <p class="story-dek">By incorporating layer input second moments into pretraining updates, Toner achieves massive token savings at scale while adding minimal overhead.</p>
       </header>
       <div class="story-content">
-        <p>Long‑context capability is a key frontier for large language models, yet simply extending training sequences often yields marginal gains. The RoPE‑Filter paper introduces a principled metric that identifies texts where low‑frequency rotary‑position‑embedding (RoPE) bands dominate, delivering a data‑curation recipe that translates into measurable benchmark improvements. (<a href="https://arxiv.org/abs/2612.45342">Primary paper ↗</a>)</p>
-        <h3>Why data matters for long context</h3>
-        <p>Extending context windows without careful data curation can waste compute, because many long sequences lack the structural dependencies that LLMs need to learn.</p>
-        <p>Selecting texts rich in long‑range patterns ensures each additional token contributes meaningfully to the model&#x27;s ability to attend over distance.</p>
-        <h3>The Frequency‑band Selection Gain</h3>
-        <p>The authors define the Frequency‑band Selection Gain (FSG) as a distance‑resolved measure of how much each RoPE frequency band helps distinguish attended keys from distractors.</p>
-        <p>Empirically, low‑frequency bands show the highest FSG at long distances, allowing the filter to score and rank documents by their long‑range signal strength.</p>
+        <p>Standard pretraining optimizers frequently ignore a glaring reality of transformer architecture: layer inputs are heavily anisotropic, exhibiting vastly larger components along specific directions. Mohamadi et al. introduce Toner, a lightweight preconditioning framework that constructs updates in transformed coordinates where layer inputs are much better conditioned before mapping them back to the original weights. (<a href="https://arxiv.org/abs/2612.47176">Primary paper ↗</a>)</p>
+        <h3>Decoupling Inner and Outer Factors</h3>
+        <p>When applied to the Muon optimizer, Toner places inverse powers of the input second moment before and after orthogonalization, combined with weight decay shaped by the outer factor. Although the mathematical derivation utilizes equal exponents on both sides, the inner and outer factors serve distinct architectural purposes.</p>
+        <p>The inner factor primarily reorients the update vector, while the outer factor rescales output changes along specific input directions. The authors demonstrate that decoupling these exponents—employing stronger inner than outer preconditioning—yields substantial empirical improvements.</p>
+        <h3>Efficiency Gains at Scale</h3>
+        <p>Tested across Marin and modded-nanoGPT pretraining configurations, MuonT (scaling up to 1.2B parameters) and AdamT (scaling up to 520M) match or exceed baseline performance, with optimization dividends scaling directly with batch size.</p>
+        <p>At a 1.2B parameter scale, MuonT saves an estimated 13.0% of training tokens under a 4M-token batch, soaring to a 22.5% token savings at an 8M-token batch while adding less than 2% to total training time.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: Experiments on standard long‑context benchmarks show models trained on RoPE‑Filter‑selected data outperform those trained on uniformly sampled long sequences.</p>
-        <p>Inference: Smart data selection can close part of the performance gap that would otherwise require larger models or longer training.</p>
-        <p>Limits: The filter relies on the RoPE configuration of the target model and may need re‑tuning for radically different architectures or tokenizers.</p>
+        <p>Evidence: Toner integrates layer-input second-moment preconditioning into Muon and AdamW, cutting required tokens by up to 22.5% at large batch sizes.</p>
+        <p>Inference: Accounting for input anisotropy in transformer preconditioning allows optimization trajectories to navigate ill-conditioned loss landscapes much more efficiently.</p>
+        <p>Limits: Tested up to 1.2B parameters; extreme multi-billion parameter scaling behavior and transfer to highly specialized architectures remain open questions.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Low‑frequency bands drive long‑range info</strong> The study finds that low‑frequency RoPE components consistently dominate attention at distances beyond 1 k tokens.</li>
+            <li><strong>Input Anisotropy</strong> Standard optimizers ignore skewed layer inputs, leaving optimization efficiency on the table.</li>
+            <li><strong>Decoupled Exponents</strong> Using stronger inner preconditioning than outer preconditioning unlocks superior update quality.</li>
+            <li><strong>Massive Token Savings</strong> MuonT saves 22.5% of pretraining tokens at an 8M-token batch size with minimal runtime overhead.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> In short, smarter data selection can be as valuable as larger models for extending context windows.</p>
+        <p class="story-close"><strong>The takeaway:</strong> Toner proves that respecting underlying input geometry is a powerful, low-overhead lever for stretching compute budgets further during transformer pretraining.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / Scaling</span><h2>LexA scales adapter capacity via CPU memory</h2><p>LexA introduces a CPU‑resident lexical bank that expands fine‑tuning capacity while keeping GPU memory nearly constant. On a synthetic QA benchmark, scaling the bank from 4 K to 128 K entries raises accuracy from 27 % to 89 %.</p><p class="why"><b>Why this matters:</b> Shows how hardware‑aware data structures can unlock scaling without extra GPU cost.</p><p class="source"><a href="https://arxiv.org/abs/2612.45385">Read LexA</a></p></article>
-      <article class="card small"><span class="number">02 / RL audit</span><h2>RL Can Be Unscrambled reveals hidden rewards</h2><p>By comparing successive checkpoints, the paper reconstructs which responses were truly rewarded during reinforcement learning. The method exposed mismatches between claimed logs and actual weight updates in multiple runs.</p><p class="why"><b>Why this matters:</b> Highlights the importance of transparent training logs for reliable reward design.</p><p class="source"><a href="https://arxiv.org/abs/2612.45376">Read RL paper</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating RoPE‑Filter selections</h2><p>Future work should test the filter across diverse tokenizer vocabularies and on non‑English corpora to ensure the low‑frequency signal generalizes. Independent replication on open‑source long‑context datasets would strengthen confidence.</p><p class="why"><b>Why this matters:</b> Ensures the proposed metric is robust beyond the authors&#x27; experiments.</p></article>
+      <article class="card small"><span class="number">01 / SEQUENCE EMBEDDINGS</span><h2>Universal Sequence Embedding Benchmarks</h2><p>A comprehensive benchmark spanning 12 datasets and 42 settings reveals that single SSL checkpoints rarely generalize uniformly across tasks. However, strategic representation fusion can combine cross-task utility without expanding embedding dimensionality.</p><p class="why"><b>Why this matters:</b> Highlights the limitations of single-checkpoint selection in self-supervised learning.</p><p class="source"><a href="https://arxiv.org/abs/2612.47169">Explore benchmark ↗</a></p></article>
+      <article class="card small"><span class="number">02 / DISCRETE DIFFUSION</span><h2>Noise Level Dynamics in Discrete Diffusion</h2><p>Analyzing discrete sequence diffusion under log-Sobolev inequalities shows how score errors across bands impact clean data generation. The findings identify precise truncation costs and rounding scales for sequence models.</p><p class="why"><b>Why this matters:</b> Provides theoretical rigor for understanding noise schedules in discrete generative models.</p><p class="source"><a href="https://arxiv.org/abs/2612.47148">Read paper ↗</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating Input-Geometry Preconditioning at Frontier Scale</h2><p>Engineers looking to adopt Toner should verify scaling stability beyond 1.2B parameters and test interaction with advanced learning rate schedulers. Monitoring memory footprint during second-moment tracking remains essential for ultra-large models.</p><p class="why"><b>Why this matters:</b> Ensures robust engineering integration of novel preconditioning rules.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Low‑frequency RoPE bands consistently dominate attention at long distances across models.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.45342">Zhang et al., RoPE-Filter: Identifying Long-Range Dependencies for Long-Context Data Selection</a></cite><p class="why"><b>Why this matters:</b> Provides the empirical foundation for the filter’s design.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Training on RoPE‑Filter‑selected data yields higher scores on long‑context benchmarks than standard data.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.45342">Zhang et al., RoPE-Filter: Identifying Long-Range Dependencies for Long-Context Data Selection</a></cite><p class="why"><b>Why this matters:</b> Demonstrates the practical impact of the proposed data curation.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. The paper defines FSG as the key metric." data-incorrect-feedback="Not quite. The filter relies on the Frequency‑band Selection Gain, not token counts.">
-        <span class="tag">Reader question</span><p>What metric does RoPE‑Filter use to evaluate the long‑range relevance of a document?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“In transformers, layer inputs are strongly anisotropic: they have much larger components along a few directions than along the rest.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.47176">Mohamadi et al., Toner: Improving Muon and AdamW with Input Geometry</a></cite><p class="why"><b>Why this matters:</b> Identifies the core structural inefficiency that Toner aims to solve.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“At 1.2B, MuonT saves an estimated 13.0% of tokens at a 4M-token batch while adding under 2% to training time, and 22.5% at an 8M-token batch.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.47176">Mohamadi et al., Toner: Improving Muon and AdamW with Input Geometry</a></cite><p class="why"><b>Why this matters:</b> Demonstrates the practical compute-optimal advantage of geometry-aware optimizers.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Toner constructs updates in transformed coordinates using running input second moments to handle anisotropic layer inputs." data-incorrect-feedback="Not quite. Toner focuses on lightweight preconditioning derived from layer input geometry rather than altering the fundamental optimization paradigm.">
+        <span class="tag">Reader question</span><p>What primary mechanism does Toner use to improve pretraining optimizers like Muon and AdamW?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Token frequency</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Frequency‑band Selection Gain (FSG)</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">BLEU score</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Replacing gradient descent entirely with evolutionary search</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Using running input second moments to precondition updates based on layer geometry</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Applying uniform weight decay across all network parameters</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Join the discussion on how RoPE‑Filter reshapes long‑context data pipelines.</p></div><a href="https://arxiv.org/abs/2612.45342">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Read the complete paper to examine the mathematical derivation and benchmark configurations for Toner.</p></div><a href="https://arxiv.org/abs/2612.47176">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -193,7 +195,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                                                                                      const rq = document.getElementById('reader-question');
+                                                                                                            const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
