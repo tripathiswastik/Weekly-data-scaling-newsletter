@@ -107,60 +107,60 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #59</strong> <time id="issue-date" datetime="2026-12-30">· Wed, Dec 30, 2026</time></span><span id="next-date">Next brief: Thu, December 31, 2026</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #60</strong> <time id="issue-date" datetime="2026-12-31">· Thu, Dec 31, 2026</time></span><span id="next-date">Next brief: Fri, January 01, 2027</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                                                                        <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                                                            <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Optimizer Scaling</span></div>
-        <h2 id="feature-title">Toner: Shaping Muon and AdamW with Input Geometry</h2>
-        <p class="story-dek">By incorporating layer input second moments into pretraining updates, Toner achieves massive token savings at scale while adding minimal overhead.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Model Unlearning &amp; Weight Sharing</span></div>
+        <h2 id="feature-title">Shared Weights, Uneven Forgetting: Unlearning in Looped Language Models</h2>
+        <p class="story-dek">Looped language models reuse transformer blocks across multiple iterations, revealing that standard unlearning objectives cause uneven forgetting across execution loops.</p>
       </header>
       <div class="story-content">
-        <p>Standard pretraining optimizers frequently ignore a glaring reality of transformer architecture: layer inputs are heavily anisotropic, exhibiting vastly larger components along specific directions. Mohamadi et al. introduce Toner, a lightweight preconditioning framework that constructs updates in transformed coordinates where layer inputs are much better conditioned before mapping them back to the original weights. (<a href="https://arxiv.org/abs/2612.47176">Primary paper ↗</a>)</p>
-        <h3>Decoupling Inner and Outer Factors</h3>
-        <p>When applied to the Muon optimizer, Toner places inverse powers of the input second moment before and after orthogonalization, combined with weight decay shaped by the outer factor. Although the mathematical derivation utilizes equal exponents on both sides, the inner and outer factors serve distinct architectural purposes.</p>
-        <p>The inner factor primarily reorients the update vector, while the outer factor rescales output changes along specific input directions. The authors demonstrate that decoupling these exponents—employing stronger inner than outer preconditioning—yields substantial empirical improvements.</p>
-        <h3>Efficiency Gains at Scale</h3>
-        <p>Tested across Marin and modded-nanoGPT pretraining configurations, MuonT (scaling up to 1.2B parameters) and AdamT (scaling up to 520M) match or exceed baseline performance, with optimization dividends scaling directly with batch size.</p>
-        <p>At a 1.2B parameter scale, MuonT saves an estimated 13.0% of training tokens under a 4M-token batch, soaring to a 22.5% token savings at an 8M-token batch while adding less than 2% to total training time.</p>
+        <p>Looped language models offer an appealing avenue for scaling test-time compute by repeatedly applying a shared block of transformer layers. However, this architectural weight-sharing introduces unique vulnerabilities and dynamics during model editing. When attempting to remove specific information via negative preference optimization or alternative unlearning objectives, researchers find that a model can easily recall seemingly forgotten facts simply by altering the number of execution loops it runs. (<a href="https://arxiv.org/abs/2612.49111">Primary paper ↗</a>)</p>
+        <h3>Cross-Loop Transfer and Partial Erasure</h3>
+        <p>Controlled experiments on models like Ouro-2.6B demonstrate that applying unlearning objectives such as NPO at a single designated loop fails to scrub information globally. Even when a fact is successfully unlearned at the final supervision loop, it frequently remains entirely accessible when the model is queried at earlier or intermediate loop counts.</p>
+        <p>This uneven forgetting highlights how weight sharing facilitates complex cross-loop transfer. Rather than uniform parameter updates eliminating knowledge across the entire inference pass, updates applied to the shared block interact differently depending on the depth of the computational graph traversed during test time.</p>
+        <h3>Multi-Loop Supervision with LoopNPO</h3>
+        <p>To resolve this loophole, the authors introduce LoopNPO, an unlearning strategy that averages optimization losses across multiple selected loops simultaneously. By supervising a mix of early loops and deeper iteration checkpoints, the method forces consistent forgetting regardless of how many times the recurrent block is applied.</p>
+        <p>Empirical evaluations show that this multi-loop supervision not only guarantees robust erasure across all queryable execution lengths but also improves preservation on the retain set. Furthermore, by selectively targeting a fraction of total loops, practitioners can bypass the massive compute overhead of full multi-layer unlearning.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: Toner integrates layer-input second-moment preconditioning into Muon and AdamW, cutting required tokens by up to 22.5% at large batch sizes.</p>
-        <p>Inference: Accounting for input anisotropy in transformer preconditioning allows optimization trajectories to navigate ill-conditioned loss landscapes much more efficiently.</p>
-        <p>Limits: Tested up to 1.2B parameters; extreme multi-billion parameter scaling behavior and transfer to highly specialized architectures remain open questions.</p>
+        <p>Evidence: Unlearning objectives applied exclusively at a final loop leave facts recoverable at alternative loop counts in looped architectures like Ouro-2.6B.</p>
+        <p>Inference: Weight sharing in recurrent transformer blocks creates multi-modal access pathways that require explicit multi-point loss supervision to enforce complete erasure.</p>
+        <p>Limits: The study focuses on specific looped transformer families and benchmark unlearning datasets, meaning optimal loop selection strategies may vary for different scales and tasks.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Input Anisotropy</strong> Standard optimizers ignore skewed layer inputs, leaving optimization efficiency on the table.</li>
-            <li><strong>Decoupled Exponents</strong> Using stronger inner preconditioning than outer preconditioning unlocks superior update quality.</li>
-            <li><strong>Massive Token Savings</strong> MuonT saves 22.5% of pretraining tokens at an 8M-token batch size with minimal runtime overhead.</li>
+            <li><strong>Loop-dependent recall</strong> Running a looped language model for fewer or more loops can resurrect facts that appeared successfully unlearned.</li>
+            <li><strong>Multi-loop averaging</strong> LoopNPO stabilizes unlearning across all execution paths by distributing the penalty loss across selected early and deep loops.</li>
+            <li><strong>Compute efficiency</strong> Supervising targeted subsets of loops achieves robust cross-loop erasure while saving significant GPU training time.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> Toner proves that respecting underlying input geometry is a powerful, low-overhead lever for stretching compute budgets further during transformer pretraining.</p>
+        <p class="story-close"><strong>The takeaway:</strong> As test-time compute scaling pushes looped architectures into wider adoption, data security and unlearning frameworks must account for multi-pass recurrence to prevent residual data leaks.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / SEQUENCE EMBEDDINGS</span><h2>Universal Sequence Embedding Benchmarks</h2><p>A comprehensive benchmark spanning 12 datasets and 42 settings reveals that single SSL checkpoints rarely generalize uniformly across tasks. However, strategic representation fusion can combine cross-task utility without expanding embedding dimensionality.</p><p class="why"><b>Why this matters:</b> Highlights the limitations of single-checkpoint selection in self-supervised learning.</p><p class="source"><a href="https://arxiv.org/abs/2612.47169">Explore benchmark ↗</a></p></article>
-      <article class="card small"><span class="number">02 / DISCRETE DIFFUSION</span><h2>Noise Level Dynamics in Discrete Diffusion</h2><p>Analyzing discrete sequence diffusion under log-Sobolev inequalities shows how score errors across bands impact clean data generation. The findings identify precise truncation costs and rounding scales for sequence models.</p><p class="why"><b>Why this matters:</b> Provides theoretical rigor for understanding noise schedules in discrete generative models.</p><p class="source"><a href="https://arxiv.org/abs/2612.47148">Read paper ↗</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating Input-Geometry Preconditioning at Frontier Scale</h2><p>Engineers looking to adopt Toner should verify scaling stability beyond 1.2B parameters and test interaction with advanced learning rate schedulers. Monitoring memory footprint during second-moment tracking remains essential for ultra-large models.</p><p class="why"><b>Why this matters:</b> Ensures robust engineering integration of novel preconditioning rules.</p></article>
+      <article class="card small"><span class="number">01 / ROBOTICS &amp; VLA</span><h2>AnthroVLA: Human-Like Whole-Body Intelligence</h2><p>AnthroVLA decouples high-level task prediction from whole-body tracking to achieve smooth humanoid loco-manipulation. Anchored real-time chunking eliminates trajectory jumps between action sequences without requiring centimeter-accurate external localization.</p><p class="why"><b>Why this matters:</b> Demonstrates how structured data pipelines and separated system hierarchies streamline real-world robotic control.</p><p class="source"><a href="https://arxiv.org/abs/2612.49157">Read paper ↗</a></p></article>
+      <article class="card small"><span class="number">02 / NEURAL DECODING</span><h2>In-Context Calibration with PANEA</h2><p>PANEA enables universal motor decoding across novel brains and species without weight updates by combining in-context estimation with functional inversion. Calibration takes under two seconds, outperforming traditional fine-tuning approaches.</p><p class="why"><b>Why this matters:</b> Highlights an extreme data-efficient adaptation paradigm that replaces gradient-based fine-tuning with in-context inference.</p><p class="source"><a href="https://arxiv.org/abs/2612.49156">Read paper ↗</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Auditing Recurrent Memory Leaks in Production</h2><p>Engineering teams deploying recursive or looped architectures must routinely audit models across variable step counts. Ensuring robust safety guarantees requires testing against dynamic resource budgets rather than fixed inference lengths.</p><p class="why"><b>Why this matters:</b> Guards against hidden retrieval paths introduced by weight-sharing optimization.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“In transformers, layer inputs are strongly anisotropic: they have much larger components along a few directions than along the rest.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.47176">Mohamadi et al., Toner: Improving Muon and AdamW with Input Geometry</a></cite><p class="why"><b>Why this matters:</b> Identifies the core structural inefficiency that Toner aims to solve.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“At 1.2B, MuonT saves an estimated 13.0% of tokens at a 4M-token batch while adding under 2% to training time, and 22.5% at an 8M-token batch.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.47176">Mohamadi et al., Toner: Improving Muon and AdamW with Input Geometry</a></cite><p class="why"><b>Why this matters:</b> Demonstrates the practical compute-optimal advantage of geometry-aware optimizers.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Toner constructs updates in transformed coordinates using running input second moments to handle anisotropic layer inputs." data-incorrect-feedback="Not quite. Toner focuses on lightweight preconditioning derived from layer input geometry rather than altering the fundamental optimization paradigm.">
-        <span class="tag">Reader question</span><p>What primary mechanism does Toner use to improve pretraining optimizers like Muon and AdamW?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Despite weight sharing across loops, we find that a model can recall seemingly forgotten facts by running for fewer or more loops.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.49111">Tongyao Zhu et al., Shared Weights, Uneven Forgetting: Unlearning in Looped Language Models</a></cite><p class="why"><b>Why this matters:</b> Identifies the core security flaw when applying standard unlearning protocols to looped architectures.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“On Ouro-2.6B, LoopNPO achieves consistent forgetting across all four loops and outperforms last-loop NPO on the TOFU retain set.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.49111">Tongyao Zhu et al., Shared Weights, Uneven Forgetting: Unlearning in Looped Language Models</a></cite><p class="why"><b>Why this matters:</b> Provides quantitative backing for multi-loop loss averaging as a superior unlearning paradigm.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Weight sharing across loops permits cross-loop transfer where facts unlearned at one loop remain accessible at others." data-incorrect-feedback="Not quite. The primary vulnerability stems from multi-pass recurrence and weight sharing across loops allowing alternate retrieval pathways.">
+        <span class="tag">Reader question</span><p>Why do standard unlearning objectives fail to completely erase facts from looped language models?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Replacing gradient descent entirely with evolutionary search</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Using running input second moments to precondition updates based on layer geometry</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Applying uniform weight decay across all network parameters</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Because the model weights are frozen completely during unlearning</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Because weight sharing and recurrence allow the model to recall facts when run for different loop counts</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Because looped models do not support negative preference optimization</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Read the complete paper to examine the mathematical derivation and benchmark configurations for Toner.</p></div><a href="https://arxiv.org/abs/2612.47176">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Explore the full study on unlearning dynamics and weight sharing in looped transformer networks.</p></div><a href="https://arxiv.org/abs/2612.49111">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -195,7 +195,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                                                                                            const rq = document.getElementById('reader-question');
+                                                                                                                  const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
