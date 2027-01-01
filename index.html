@@ -107,60 +107,60 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #60</strong> <time id="issue-date" datetime="2026-12-31">· Thu, Dec 31, 2026</time></span><span id="next-date">Next brief: Fri, January 01, 2027</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #61</strong> <time id="issue-date" datetime="2027-01-01">· Fri, Jan 01, 2027</time></span><span id="next-date">Next brief: Sat, January 02, 2027</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                                                                            <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                                                                <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Model Unlearning &amp; Weight Sharing</span></div>
-        <h2 id="feature-title">Shared Weights, Uneven Forgetting: Unlearning in Looped Language Models</h2>
-        <p class="story-dek">Looped language models reuse transformer blocks across multiple iterations, revealing that standard unlearning objectives cause uneven forgetting across execution loops.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Long-Context &amp; Memory Architectures</span></div>
+        <h2 id="feature-title">Sapience: Hybrid Memory Substrates Overcome Transformer Scaling Bottlenecks</h2>
+        <p class="story-dek">Complementary learning systems theory proves transformers alone are incomplete for long-context reasoning; adding a persistent versioned store unlocks massive efficiency gains.</p>
       </header>
       <div class="story-content">
-        <p>Looped language models offer an appealing avenue for scaling test-time compute by repeatedly applying a shared block of transformer layers. However, this architectural weight-sharing introduces unique vulnerabilities and dynamics during model editing. When attempting to remove specific information via negative preference optimization or alternative unlearning objectives, researchers find that a model can easily recall seemingly forgotten facts simply by altering the number of execution loops it runs. (<a href="https://arxiv.org/abs/2612.49111">Primary paper ↗</a>)</p>
-        <h3>Cross-Loop Transfer and Partial Erasure</h3>
-        <p>Controlled experiments on models like Ouro-2.6B demonstrate that applying unlearning objectives such as NPO at a single designated loop fails to scrub information globally. Even when a fact is successfully unlearned at the final supervision loop, it frequently remains entirely accessible when the model is queried at earlier or intermediate loop counts.</p>
-        <p>This uneven forgetting highlights how weight sharing facilitates complex cross-loop transfer. Rather than uniform parameter updates eliminating knowledge across the entire inference pass, updates applied to the shared block interact differently depending on the depth of the computational graph traversed during test time.</p>
-        <h3>Multi-Loop Supervision with LoopNPO</h3>
-        <p>To resolve this loophole, the authors introduce LoopNPO, an unlearning strategy that averages optimization losses across multiple selected loops simultaneously. By supervising a mix of early loops and deeper iteration checkpoints, the method forces consistent forgetting regardless of how many times the recurrent block is applied.</p>
-        <p>Empirical evaluations show that this multi-loop supervision not only guarantees robust erasure across all queryable execution lengths but also improves preservation on the retain set. Furthermore, by selectively targeting a fraction of total loops, practitioners can bypass the massive compute overhead of full multi-layer unlearning.</p>
+        <p>Frontier models meet long inputs by continually widening the context window. However, complementary learning systems theory predicts that a transformer alone is fundamentally incomplete: like a neocortex without a hippocampus, a single substrate cannot efficiently serve both fast episodic recall and slow generalization. Sapience introduces a hybrid architecture combining a replaceable transformer reader with a persistent, versioned fact store. (<a href="https://arxiv.org/abs/2612.51130">Primary paper ↗</a>)</p>
+        <h3>The Anatomy of Hybrid Storage</h3>
+        <p>By keeping a versioned history of extracted facts rather than forcing raw tokens through an expanding attention window, Sapience drastically minimizes compute overhead. With the reader fixed, feeding roughly 700 tokens from the store instead of a 959K-token raw window lifts 3-hop accuracy from 34.4% to 66.7%.</p>
+        <p>This performance boost stems primarily from aggressive fact extraction at ingest. Furthermore, tracking which values replaced historical entries allows the model to correctly navigate revision histories, outperforming naive relevance retrieval methods by over 40 percentage points on Wikipedia data.</p>
+        <h3>Mitigating Catastrophic Forgetting</h3>
+        <p>In pre-registered multi-phase training configurations, leveraging replay directly from the versioned store cuts forgetting in two-phase LoRA deployments by 47 percentage points. Crucially, this stability is achieved without penalizing acquisition performance.</p>
+        <p>Generic replay policies tend to preserve stale values and pollute internal representations. By ensuring current-only replay, the system purges superseded states while retaining high data efficiency across diverse benchmarks.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: Unlearning objectives applied exclusively at a final loop leave facts recoverable at alternative loop counts in looped architectures like Ouro-2.6B.</p>
-        <p>Inference: Weight sharing in recurrent transformer blocks creates multi-modal access pathways that require explicit multi-point loss supervision to enforce complete erasure.</p>
-        <p>Limits: The study focuses on specific looped transformer families and benchmark unlearning datasets, meaning optimal loop selection strategies may vary for different scales and tasks.</p>
+        <p>Evidence: Using ~700 store tokens instead of a ~959K-token raw window raises 3-hop accuracy from 34.4% to 66.7%, and cuts two-phase LoRA forgetting by 47.0pp.</p>
+        <p>Inference: Separating episodic fact storage from the primary transformer reader provides a viable structural workaround to the diminishing returns and quadratic scaling limits of massive raw context windows.</p>
+        <p>Limits: The paper&#x27;s theoretical framework is an analogy for testable architectural predictions and makes no biological claims about human neural anatomy.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Loop-dependent recall</strong> Running a looped language model for fewer or more loops can resurrect facts that appeared successfully unlearned.</li>
-            <li><strong>Multi-loop averaging</strong> LoopNPO stabilizes unlearning across all execution paths by distributing the penalty loss across selected early and deep loops.</li>
-            <li><strong>Compute efficiency</strong> Supervising targeted subsets of loops achieves robust cross-loop erasure while saving significant GPU training time.</li>
+            <li><strong>Drastic Token Reduction</strong> Using ~700 store tokens instead of ~959K raw input tokens significantly improves multi-hop accuracy.</li>
+            <li><strong>Versioned Fact Tracking</strong> Recording fact evolution histories beats naive relevance retrieval by +40.4pp on dynamic data.</li>
+            <li><strong>Forgetting Suppression</strong> Store-backed replay cuts two-phase LoRA forgetting by 47.0pp while preserving acquisition.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> As test-time compute scaling pushes looped architectures into wider adoption, data security and unlearning frameworks must account for multi-pass recurrence to prevent residual data leaks.</p>
+        <p class="story-close"><strong>The takeaway:</strong> Splitting fast episodic recall from the transformer transformer reader offers an efficient blueprint for scaling long-context applications.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / ROBOTICS &amp; VLA</span><h2>AnthroVLA: Human-Like Whole-Body Intelligence</h2><p>AnthroVLA decouples high-level task prediction from whole-body tracking to achieve smooth humanoid loco-manipulation. Anchored real-time chunking eliminates trajectory jumps between action sequences without requiring centimeter-accurate external localization.</p><p class="why"><b>Why this matters:</b> Demonstrates how structured data pipelines and separated system hierarchies streamline real-world robotic control.</p><p class="source"><a href="https://arxiv.org/abs/2612.49157">Read paper ↗</a></p></article>
-      <article class="card small"><span class="number">02 / NEURAL DECODING</span><h2>In-Context Calibration with PANEA</h2><p>PANEA enables universal motor decoding across novel brains and species without weight updates by combining in-context estimation with functional inversion. Calibration takes under two seconds, outperforming traditional fine-tuning approaches.</p><p class="why"><b>Why this matters:</b> Highlights an extreme data-efficient adaptation paradigm that replaces gradient-based fine-tuning with in-context inference.</p><p class="source"><a href="https://arxiv.org/abs/2612.49156">Read paper ↗</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Auditing Recurrent Memory Leaks in Production</h2><p>Engineering teams deploying recursive or looped architectures must routinely audit models across variable step counts. Ensuring robust safety guarantees requires testing against dynamic resource budgets rather than fixed inference lengths.</p><p class="why"><b>Why this matters:</b> Guards against hidden retrieval paths introduced by weight-sharing optimization.</p></article>
+      <article class="card small"><span class="number">01 / WORLD MODELS</span><h2>Label-Free Pretraining for Action-Conditioned JEPA Models</h2><p>LaFreeWM trains compact encoders and latent dynamics on unlabeled video using an inverse model to discover discrete actions. This approach solves 75% of planning tasks across four benchmarks while planning 70 times faster than DINO-WM.</p><p class="why"><b>Why this matters:</b> Demonstrates that heavy action-label dependencies can be bypassed during world model pretraining.</p><p class="source"><a href="https://arxiv.org/abs/2612.51122">Read paper ↗</a></p></article>
+      <article class="card small"><span class="number">02 / CONTINUAL ADAPTATION</span><h2>Scoped Error Repair Graphs for Enterprise Agent Alignment</h2><p>SERG isolates policy exceptions using a workflow graph and an error-fix graph without updating model weights. It improves compliance and task success across multiple enterprise benchmarks.</p><p class="why"><b>Why this matters:</b> Highlights a scalable, weight-free alternative to continuous fine-tuning for multi-organization agents.</p><p class="source"><a href="https://arxiv.org/abs/2612.51092">Read paper ↗</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating Memory-Augmented Architectures in Production</h2><p>When integrating persistent stores into transformer pipelines, engineering teams must verify ingestion bottleneck latencies and validate the freshness bounds of versioned fact stores under high write throughput. Ensure that routing modules correctly disable memory lookups when standard in-window context suffices.</p><p class="why"><b>Why this matters:</b> Operationalizing hybrid memories requires rigorous latency profiling to guarantee end-to-end speedups.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Despite weight sharing across loops, we find that a model can recall seemingly forgotten facts by running for fewer or more loops.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.49111">Tongyao Zhu et al., Shared Weights, Uneven Forgetting: Unlearning in Looped Language Models</a></cite><p class="why"><b>Why this matters:</b> Identifies the core security flaw when applying standard unlearning protocols to looped architectures.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“On Ouro-2.6B, LoopNPO achieves consistent forgetting across all four loops and outperforms last-loop NPO on the TOFU retain set.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.49111">Tongyao Zhu et al., Shared Weights, Uneven Forgetting: Unlearning in Looped Language Models</a></cite><p class="why"><b>Why this matters:</b> Provides quantitative backing for multi-loop loss averaging as a superior unlearning paradigm.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Weight sharing across loops permits cross-loop transfer where facts unlearned at one loop remain accessible at others." data-incorrect-feedback="Not quite. The primary vulnerability stems from multi-pass recurrence and weight sharing across loops allowing alternate retrieval pathways.">
-        <span class="tag">Reader question</span><p>Why do standard unlearning objectives fail to completely erase facts from looped language models?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“A transformer alone is incomplete: like a neocortex without a hippocampus, one substrate cannot serve both fast episodic recall and slow generalization.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.51130">Oliver Zahn, Sapience: A Hybrid Architecture for Long-Context Reasoning and Continual Learning</a></cite><p class="why"><b>Why this matters:</b> Establishes the core theoretical motivation for separating working memory from long-term storage.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Current-only replay cut stale probes down to zero, unlike baseline memory preservation methods.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.51130">Oliver Zahn, Sapience: A Hybrid Architecture for Long-Context Reasoning and Continual Learning</a></cite><p class="why"><b>Why this matters:</b> Emphasizes the necessity of precise version control when feeding historical context back into models.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Storing and retrieving compressed facts drastically improves multi-hop reasoning efficiency over raw windows." data-incorrect-feedback="Not quite. Fact extraction and store retrieval substantially improve performance while using significantly fewer tokens.">
+        <span class="tag">Reader question</span><p>In Sapience, how does substituting a versioned store for the raw context window impact multi-hop retrieval accuracy?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Because the model weights are frozen completely during unlearning</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">Because weight sharing and recurrence allow the model to recall facts when run for different loop counts</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">Because looped models do not support negative preference optimization</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It decreases accuracy due to information loss during fact extraction.</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">It lifts 3-hop accuracy from 34.4% to 66.7% using a fraction of the tokens.</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It has no measurable effect on multi-hop performance compared to full raw windows.</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Explore the full study on unlearning dynamics and weight sharing in looped transformer networks.</p></div><a href="https://arxiv.org/abs/2612.49111">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Explore the full architectural mechanics and benchmark results in the primary arXiv paper.</p></div><a href="https://arxiv.org/abs/2612.51130">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -195,7 +195,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                                                                                                  const rq = document.getElementById('reader-question');
+                                                                                                                        const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
