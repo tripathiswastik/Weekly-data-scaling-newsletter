@@ -107,60 +107,60 @@
       <p class="dek">One question, every day: when does scaling training data improve deep learning—and when do quality, repetition, compute, or infrastructure change the answer?</p>
     </section>
 
-    <div class="issuebar"><span><strong id="issue-number">ISSUE #61</strong> <time id="issue-date" datetime="2027-01-01">· Fri, Jan 01, 2027</time></span><span id="next-date">Next brief: Sat, January 02, 2027</span></div>
+    <div class="issuebar"><span><strong id="issue-number">ISSUE #62</strong> <time id="issue-date" datetime="2027-01-02">· Sat, Jan 02, 2027</time></span><span id="next-date">Next brief: Sun, January 03, 2027</span></div>
 
     <nav class="jump-links" aria-label="Jump to a newsletter section"><a href="#feature-story">Featured story</a><a href="#supporting-stories">More signals</a><a href="#reader-question">Reader quiz</a></nav>
 
-                                                                                <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
+                                                                                    <article class="feature-story" id="feature-story" aria-labelledby="feature-title">
       <header class="story-head">
-        <div class="story-meta"><span class="tag">Today’s feature · Long-Context &amp; Memory Architectures</span></div>
-        <h2 id="feature-title">Sapience: Hybrid Memory Substrates Overcome Transformer Scaling Bottlenecks</h2>
-        <p class="story-dek">Complementary learning systems theory proves transformers alone are incomplete for long-context reasoning; adding a persistent versioned store unlocks massive efficiency gains.</p>
+        <div class="story-meta"><span class="tag">Today’s feature · Neural Architectures &amp; Memory</span></div>
+        <h2 id="feature-title">Sapience Pairs Transformers with Versioned Stores for Long-Context Reasoning</h2>
+        <p class="story-dek">By delegating episodic memory to a persistent store instead of widening the raw attention window, Sapience slashes token overhead while dramatically improving multi-hop retrieval and mitigating catastrophic forgetting.</p>
       </header>
       <div class="story-content">
-        <p>Frontier models meet long inputs by continually widening the context window. However, complementary learning systems theory predicts that a transformer alone is fundamentally incomplete: like a neocortex without a hippocampus, a single substrate cannot efficiently serve both fast episodic recall and slow generalization. Sapience introduces a hybrid architecture combining a replaceable transformer reader with a persistent, versioned fact store. (<a href="https://arxiv.org/abs/2612.51130">Primary paper ↗</a>)</p>
-        <h3>The Anatomy of Hybrid Storage</h3>
-        <p>By keeping a versioned history of extracted facts rather than forcing raw tokens through an expanding attention window, Sapience drastically minimizes compute overhead. With the reader fixed, feeding roughly 700 tokens from the store instead of a 959K-token raw window lifts 3-hop accuracy from 34.4% to 66.7%.</p>
-        <p>This performance boost stems primarily from aggressive fact extraction at ingest. Furthermore, tracking which values replaced historical entries allows the model to correctly navigate revision histories, outperforming naive relevance retrieval methods by over 40 percentage points on Wikipedia data.</p>
-        <h3>Mitigating Catastrophic Forgetting</h3>
-        <p>In pre-registered multi-phase training configurations, leveraging replay directly from the versioned store cuts forgetting in two-phase LoRA deployments by 47 percentage points. Crucially, this stability is achieved without penalizing acquisition performance.</p>
-        <p>Generic replay policies tend to preserve stale values and pollute internal representations. By ensuring current-only replay, the system purges superseded states while retaining high data efficiency across diverse benchmarks.</p>
+        <p>Frontier large language models have increasingly relied on massive raw context windows to handle lengthy inputs. However, complementary learning systems theory suggests that a single transformer substrate is inherently incomplete—acting like a neocortex without a hippocampus, struggling to jointly optimize for fast episodic recall and slow structural generalization. Addressing this limitation, a new architecture called Sapience pairs a replaceable transformer reader with a persistent, versioned memory store. (<a href="https://arxiv.org/abs/2612.51130">Primary paper ↗</a>)</p>
+        <h3>Architectural Design and Retrieval Efficiency</h3>
+        <p>In the Sapience framework, the persistent store maintains historical reads, tracks fact provenance and replacements, and supplies targeted context rather than forcing the model to process endless raw tokens. When evaluated on complex reasoning benchmarks, supplying roughly 700 curated tokens from the store instead of a sprawling 959K-token raw window lifts 3-hop accuracy from 34.4% to 66.7%.</p>
+        <p>The vast majority of this performance gain stems from precise fact extraction at ingest. Furthermore, the store&#x27;s explicit mechanism for recording which values replaced historical facts outperforms naive relevance retrieval by over forty percentage points on real Wikipedia revision histories.</p>
+        <h3>Mitigating Catastrophic Forgetting via Replay</h3>
+        <p>Beyond handling extended contexts, the persistent store serves as a robust mechanism for continual learning. In an internally pre-registered design, replaying verbatim training rows from the store during two-phase LoRA adaptation cuts forgetting in sub-8B models by 47.0 percentage points.</p>
+        <p>Crucially, this mitigation of catastrophic forgetting is achieved without penalizing new knowledge acquisition. The architecture&#x27;s explicit tracking ensures that stale values are purged from replay streams, avoiding the pitfall of volume-matched controls that frequently retain outdated information.</p>
         <h3>What the result does—and does not—say</h3>
-        <p>Evidence: Using ~700 store tokens instead of a ~959K-token raw window raises 3-hop accuracy from 34.4% to 66.7%, and cuts two-phase LoRA forgetting by 47.0pp.</p>
-        <p>Inference: Separating episodic fact storage from the primary transformer reader provides a viable structural workaround to the diminishing returns and quadratic scaling limits of massive raw context windows.</p>
-        <p>Limits: The paper&#x27;s theoretical framework is an analogy for testable architectural predictions and makes no biological claims about human neural anatomy.</p>
+        <p>Evidence: Using ~700 tokens from a versioned store instead of a ~959K-token raw window raises 3-hop accuracy from 34.4% to 66.7%, and historical value tracking outperforms naive retrieval by +40.4pp on Wikipedia revisions.</p>
+        <p>Inference: Separating fast episodic fact storage from the core transformer reader successfully resolves the trade-off between long-context processing and continual adaptation without requiring infinite attention spans.</p>
+        <p>Limits: The brain-inspired memory analogies serve purely as testable engineering principles rather than anatomical claims, and naive ablation of memory routing routing features incurs heavy performance penalties.</p>
         <section class="takeaway-box" aria-label="Bulleted breakdown">
           <h3>Bulleted breakdown</h3>
           <ul>
-            <li><strong>Drastic Token Reduction</strong> Using ~700 store tokens instead of ~959K raw input tokens significantly improves multi-hop accuracy.</li>
-            <li><strong>Versioned Fact Tracking</strong> Recording fact evolution histories beats naive relevance retrieval by +40.4pp on dynamic data.</li>
-            <li><strong>Forgetting Suppression</strong> Store-backed replay cuts two-phase LoRA forgetting by 47.0pp while preserving acquisition.</li>
+            <li><strong>Targeted Store vs. Raw Windows</strong> Using ~700 curated store tokens outperforms massive 959K raw input windows on multi-hop reasoning tasks.</li>
+            <li><strong>Continual Learning Without Forgetting</strong> Store-driven verbatim replay cuts two-phase LoRA forgetting by 47.0 percentage points while preserving new acquisitions.</li>
+            <li><strong>Dynamic Per-Query Routing</strong> Enabling all memory features blindly hurts performance, highlighting the necessity of intelligent, per-query routing.</li>
           </ul>
         </section>
-        <p class="story-close"><strong>The takeaway:</strong> Splitting fast episodic recall from the transformer transformer reader offers an efficient blueprint for scaling long-context applications.</p>
+        <p class="story-close"><strong>The takeaway:</strong> Sapience demonstrates that augmenting transformers with versioned, external memory stores offers a highly efficient alternative to scaling raw context windows infinitely.</p>
       </div>
     </article>
 
     <section class="grid" id="supporting-stories" aria-label="Supporting stories">
       <h2 class="section-label">More signals from today’s research</h2>
-      <article class="card small"><span class="number">01 / WORLD MODELS</span><h2>Label-Free Pretraining for Action-Conditioned JEPA Models</h2><p>LaFreeWM trains compact encoders and latent dynamics on unlabeled video using an inverse model to discover discrete actions. This approach solves 75% of planning tasks across four benchmarks while planning 70 times faster than DINO-WM.</p><p class="why"><b>Why this matters:</b> Demonstrates that heavy action-label dependencies can be bypassed during world model pretraining.</p><p class="source"><a href="https://arxiv.org/abs/2612.51122">Read paper ↗</a></p></article>
-      <article class="card small"><span class="number">02 / CONTINUAL ADAPTATION</span><h2>Scoped Error Repair Graphs for Enterprise Agent Alignment</h2><p>SERG isolates policy exceptions using a workflow graph and an error-fix graph without updating model weights. It improves compliance and task success across multiple enterprise benchmarks.</p><p class="why"><b>Why this matters:</b> Highlights a scalable, weight-free alternative to continuous fine-tuning for multi-organization agents.</p><p class="source"><a href="https://arxiv.org/abs/2612.51092">Read paper ↗</a></p></article>
-      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating Memory-Augmented Architectures in Production</h2><p>When integrating persistent stores into transformer pipelines, engineering teams must verify ingestion bottleneck latencies and validate the freshness bounds of versioned fact stores under high write throughput. Ensure that routing modules correctly disable memory lookups when standard in-window context suffices.</p><p class="why"><b>Why this matters:</b> Operationalizing hybrid memories requires rigorous latency profiling to guarantee end-to-end speedups.</p></article>
+      <article class="card small"><span class="number">01 / WORLD MODELS</span><h2>Label-Free Pretraining for Action-Conditioned JEPA Models</h2><p>LaFreeWM trains compact encoders and latent dynamics models on unlabeled video using an inverse model to discover discrete actions. With labels for only 1% of episodes, it solves 75% of planning tasks and outperforms models trained on fully labeled datasets.</p><p class="why"><b>Why this matters:</b> Demonstrates efficient visual world model pretraining with minimal human annotation.</p><p class="source"><a href="https://arxiv.org/abs/2612.51122">View arXiv entry ↗</a></p></article>
+      <article class="card small"><span class="number">02 / AGENT ADAPTATION</span><h2>Continuous Error-Driven Adaptation Across Enterprise Contexts</h2><p>The Scoped Error Repair Graph (SERG) uses dual knowledge graphs to adapt enterprise agents locally without updating model weights. It improves task success and policy compliance across structured synthetic workflows and benchmark suites.</p><p class="why"><b>Why this matters:</b> Provides a robust, weight-free mechanism for resolving the agent stability-plasticity dilemma.</p><p class="source"><a href="https://arxiv.org/abs/2612.51092">View arXiv entry ↗</a></p></article>
+      <article class="card wide"><span class="tag">After review · what to validate</span><h2>Validating External Memory Scaling Laws</h2><p>Engineering teams adopting hybrid memory-transformer architectures must carefully benchmark ingestion extraction quality against raw context scaling laws. Verify that update provenance tracking scales gracefully as enterprise corpus sizes expand into billions of tokens.</p><p class="why"><b>Why this matters:</b> Ensures memory store overhead does not offset the compute savings of reduced attention windows.</p></article>
     </section>
 
     <section class="insights" aria-label="Quotes and reader question">
-      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“A transformer alone is incomplete: like a neocortex without a hippocampus, one substrate cannot serve both fast episodic recall and slow generalization.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.51130">Oliver Zahn, Sapience: A Hybrid Architecture for Long-Context Reasoning and Continual Learning</a></cite><p class="why"><b>Why this matters:</b> Establishes the core theoretical motivation for separating working memory from long-term storage.</p></article>
-      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“Current-only replay cut stale probes down to zero, unlike baseline memory preservation methods.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.51130">Oliver Zahn, Sapience: A Hybrid Architecture for Long-Context Reasoning and Continual Learning</a></cite><p class="why"><b>Why this matters:</b> Emphasizes the necessity of precise version control when feeding historical context back into models.</p></article>
-      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Storing and retrieving compressed facts drastically improves multi-hop reasoning efficiency over raw windows." data-incorrect-feedback="Not quite. Fact extraction and store retrieval substantially improve performance while using significantly fewer tokens.">
-        <span class="tag">Reader question</span><p>In Sapience, how does substituting a versioned store for the raw context window impact multi-hop retrieval accuracy?</p>
+      <article class="quote-card"><span class="tag">Quote 01 · arXiv brief</span><blockquote>“Complementary learning systems theory predicts that a transformer alone is incomplete: like a neocortex without a hippocampus, one substrate cannot serve both fast episodic recall and slow generalization.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.51130">Oliver Zahn, Sapience: A Hybrid Architecture for Long-Context Reasoning and Continual Learning</a></cite><p class="why"><b>Why this matters:</b> Articulates the core theoretical motivation behind hybrid transformer-memory architectures.</p></article>
+      <article class="quote-card"><span class="tag">Quote 02 · arXiv brief</span><blockquote>“The store&#x27;s record of which value replaced which beats naive relevance retrieval by +40.4pp on real Wikipedia revision histories.”</blockquote><cite>— <a href="https://arxiv.org/abs/2612.51130">Oliver Zahn, Sapience: A Hybrid Architecture for Long-Context Reasoning and Continual Learning</a></cite><p class="why"><b>Why this matters:</b> Highlights the empirical superiority of tracking fact provenance over static vector similarity.</p></article>
+      <article class="reader-question" id="reader-question" data-correct-feedback="Correct. Providing curated store tokens substantially outperformed the massive raw context window." data-incorrect-feedback="Not quite. Using targeted store tokens successfully lifted multi-hop reasoning accuracy.">
+        <span class="tag">Reader question</span><p>In the evaluation of Sapience, how did using ~700 tokens from the versioned store compare to a ~959K-token raw window on 3-hop accuracy?</p>
         <fieldset class="mcq" aria-describedby="answer-feedback"><legend class="sr-only">Choose one answer</legend>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It decreases accuracy due to information loss during fact extraction.</button>
-          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">It lifts 3-hop accuracy from 34.4% to 66.7% using a fraction of the tokens.</button>
-          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It has no measurable effect on multi-hop performance compared to full raw windows.</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It decreased accuracy from 66.7% to 34.4%</button>
+          <button class="mcq-option" type="button" data-correct="true" aria-pressed="false">It lifted accuracy from 34.4% to 66.7%</button>
+          <button class="mcq-option" type="button" data-correct="false" aria-pressed="false">It had no statistically significant effect on accuracy</button>
         </fieldset><p class="answer-feedback" id="answer-feedback" role="status" aria-live="polite">Choose an answer to see feedback.</p>
       </article>
     </section>
-    <aside class="community"><div><strong>From the developer community</strong><p>Explore the full architectural mechanics and benchmark results in the primary arXiv paper.</p></div><a href="https://arxiv.org/abs/2612.51130">Read the primary paper ↗</a></aside>
+    <aside class="community"><div><strong>From the developer community</strong><p>Explore the full details of hybrid memory architectures and continual learning strategies in the primary paper.</p></div><a href="https://arxiv.org/abs/2612.51130">Read the primary paper ↗</a></aside>
 
     <footer>
       <span>Curated by <a href="https://github.com/tripathiswastik" target="_blank" rel="noopener">Swastik Tripathi</a> · <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" rel="noopener">LinkedIn</a> · Sources linked inline</span>
@@ -195,7 +195,7 @@
       option.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
       option.setAttribute('aria-pressed', 'true');
       feedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
-                                                                                                                        const rq = document.getElementById('reader-question');
+                                                                                                                              const rq = document.getElementById('reader-question');
       feedback.textContent = isCorrect
         ? (rq?.dataset.correctFeedback || 'Correct.')
         : (rq?.dataset.incorrectFeedback || 'Not quite. Review today’s featured study and try again.'); the evidence says the best balance depends on the visual domain.'
